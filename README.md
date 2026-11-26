@@ -1,5 +1,7 @@
 # Purple Team Playground
-The purpose of this project is to give myself an environment to always continue learning and practice different technologies across multiple secors of the industry. This is a long term project that will continuously be updated in regards to the technologies I'm using, infrastructures I'm building, and hands on Red-Team and Blue-Team excersise (hence "Purple Team Playground") that I go through, all while implementing local AI for engineering, analysis, offensive security, etc.
+The purpose of this project is to give myself an environment to always continue learning and practice different technologies across multiple sectors of the industry. This is a long term project that will continuously be updated in regards to the technologies I'm using, infrastructures I'm building, and hands on Red-Team and Blue-Team exercise (hence "Purple Team Playground") that I go through, all while implementing local AI for engineering, analysis, offensive security, etc.
+
+I made a note of the plan to use local AI for agentic purposes in my lab, but I would also like to drop a disclaimer that I also implement the use of AI assistants/chatbots to help me develop this project and most optimally document it for you. While AI is not a permanent solution that can replace critical thinking, it is a great way to keep this project going with the limited free time that I have, and ensure problem solving and brainstorming move smooth and efficiently
 
 ## 🛠️ Core Operational Sectors & Implemented Tools
 
