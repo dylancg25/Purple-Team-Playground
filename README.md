@@ -1,10 +1,18 @@
-# Enterprise Hybrid Home Lab, SecOps & AI Engineering Pipeline
+# Purple Team Playground
+The purpose of this project is to give myself an environment to always continue learning and practice different technologies across multiple secors of the industry. This is a long term project that will continuously be updated in regards to the technologies I'm using, infrastructures I'm building, and hands on Red-Team and Blue-Team excersise (hence "Purple Team Playground") that I go through, all while implementing local AI for engineering, analysis, offensive security, etc.
 
-A modular, enterprise-focused home lab engineered to practice **System Administration**, **Identity & Access Management (IAM)**, **Infrastructure-as-Code (IaC)**, **Security Operations (SecOps)**, and **Local AI/LLM Security Automation**.
+## 🛠️ Core Operational Sectors & Implemented Tools
 
-This repository documents the multi-host hypervisor architecture, network segmentation, centralized logging pipelines, local AI agent integration, and Ansible/Terraform automation playbooks.
+| Operational Sector | Strategic Focus | Implemented Tools & Stack |
+| :--- | :--- | :--- |
+| **Hypervisor Architecture & Fleet Management** | High-availability compute, node isolation, out-of-band management, and centralized multi-cluster oversight. | • **Proxmox VE (3-Node Laptop Cluster):** Corosync quorum compute cluster.<br>• **Proxmox VE (SecOps/Edge Host):** Dedicated hypervisor for routing and SecOps.<br>• **Proxmox Datacenter Manager (PDM):** Cross-cluster visibility and management. |
+| **Enterprise Networking & Security Segmentation** | Zero-trust isolation, least-privilege traffic flows, and perimeter control across 5 dedicated subnets/VLANs. | • **pfSense:** Core perimeter firewall and router.<br>• **Unbound DNS:** Centralized local DNS resolution and host overrides.<br>• **Network VLANs:** Management (VLAN 10), Storage (VLAN 20), Enterprise IAM (VLAN 30), SecOps (VLAN 40), AI Engine (VLAN 50). |
+| **SecOps, Telemetry & Security Analytics** | Unified log ingestion, network threat detection, continuous monitoring, and security information parsing. | • **Splunk & Universal Forwarders:** SIEM log indexing, parsing, and audit analytics.<br>• **Security Onion:** Network Intrusion Detection (IDS), sensor monitoring, and traffic analysis.<br>
+| **Identity, Access & Storage Infrastructure** | Centralized domain directory services paired with reliable network-attached storage and out-of-band access. | • **FreeIPA / Active Directory (AD):** LDAP/Kerberos central domain authentication.<br>• **UnRAID NAS:** NFS datastores for shared VM images, backups, and model weights.<br>• **Break-Glass Auth:** Out-of-band local admin accounts on pfSense/Proxmox to avoid lockout loops. |
+| **Infrastructure-as-Code & Automation** | Declarative VM provisioning, idempotent host configuration, and repeatable lab builds. | • **Terraform:** Declarative Proxmox guest and template provisioning.<br>• **Ansible:** Idempotent OS bootstrapping, hardening, and role-based configuration.<br>• **Git & ADRs:** Versioned architecture records, runbooks, and sanitized lab configs. |
+| **Local AI & Agentic SecOps** | Privacy-preserving local LLM inference, log triage, and human-in-the-loop security analysis. | • **Ryzen 9 9950X3D + RTX 4090 + 128 GB DDR5:** Bare-metal local inference and agent workstation.<br>• **Ollama / vLLM:** Local open-weight model serving without external telemetry leaks.<br>• **Read-Only Security Agents:** Alert enrichment, log querying, and draft playbook generation. |
 
----
+
 
 ## 🏗️ Architecture Overview
 
