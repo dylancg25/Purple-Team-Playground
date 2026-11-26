@@ -1,7 +1,7 @@
 # Purple Team Playground
 The purpose of this project is to give myself an environment to always continue learning and practice different technologies across multiple sectors of the industry. This is a long term project that will continuously be updated in regards to the technologies I'm using, infrastructures I'm building, and hands on Red-Team and Blue-Team exercise (hence "Purple Team Playground") that I go through, all while implementing local AI for engineering, analysis, offensive security, etc.
 
-I made a note of the plan to use local AI for agentic purposes in my lab, but I would also like to drop a disclaimer that I also implement the use of AI assistants/chatbots to help me develop this project and most optimally document it for you. While AI is not a permanent solution that can replace critical thinking, it is a great way to keep this project going with the limited free time that I have, and ensure problem solving and brainstorming move smooth and efficiently
+I made a note of the plan to use local AI for agentic purposes in my lab, but I would also like to drop a disclaimer that I also implement the use of AI assistants/chatbots to help me develop this project and most optimally document it for you. While AI is not a permanent solution that can replace critical thinking, it is a great way to keep this project going with the limited free time that I have, and ensure problem solving and brainstorming move smooth and efficiently.
 
 ## 🛠️ Core Operational Sectors & Implemented Tools
 
@@ -38,7 +38,7 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 #### Phase 5: Security Telemetry & Log Pipeline Ingestion
 - ⬜ Install Splunk Universal Forwarders and configure `rsyslog` daemons across compute nodes.
-- ⬜ Establish SPAN/TAP port mirroring from pfSense to Security Onion for network intrusion detection (IDS).
+- ✅ Establish SPAN/TAP port mirroring from pfSense to Security Onion for network intrusion detection (IDS).
 - ⬜ Build custom SIEM parsing rules and audit logging dashboards.
 
 #### Phase 6: Local AI & Agentic SecOps Integration
@@ -48,11 +48,12 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 ## 🏗️ Architecture Overview
 
-The infrastructure is logically organized into four operational zones:
-1. **Network, DNS & SecOps Host (Standalone Proxmox VE):** Handles perimeter routing (pfSense), centralized DNS (Unbound), threat detection (Security Onion), SIEM log analytics (Splunk), and fleet management via Proxmox Datacenter Manager (PDM).
-2. **Enterprise Compute Cluster (3-Node Proxmox VE):** A dedicated 3-laptop high-availability cluster utilizing Corosync quorum and shared storage (UnRAID NFS) for active directory services, automation control nodes, and test workloads.
-3. **AI & SecOps Workstation (Bare-Metal Workstation):** High-performance workstation equipped with an **AMD Ryzen 9 9950X3D** (16 cores / 32 threads, Zen 5 with 3D V-Cache), **NVIDIA RTX 4090 (24 GB VRAM)**, and **128 GB DDR5 RAM**, dedicated to running local, privacy-preserving LLMs (via Ollama/vLLM) and autonomous security agents for log analysis, threat hunting, and automated playbook generation.
-4. **Shared Storage (UnRAID NAS):** Centralized NFS/SMB storage for VM templates, shared disk images, backup retention, and local AI model weights.
+The infrastructure is organized into four operational zones (see [full architecture details](docs/architecture.md) for VLAN IDs, IP subnets, firewall segmentation policies, hardware specifications, and telemetry/AI data flows):
+
+1. **Network, DNS & SecOps Host (Standalone Proxmox VE):** Handles perimeter routing (pfSense), centralized DNS (Unbound), network threat detection (Security Onion), SIEM log analytics (Splunk), and out-of-band fleet visibility via Proxmox Datacenter Manager (PDM).
+2. **Management & Compute Cluster (3-Node Proxmox VE):** A 3-laptop high-availability cluster using Corosync quorum and shared NFS storage (UnRAID), hosting **Terraform and Ansible** on the **Management** zone (`VLAN 10`) alongside identity services (FreeIPA / Active Directory) and test workloads on isolated VLANs.
+3. **AI & SecOps Workstation (Bare-Metal Workstation):** Equipped with an **AMD Ryzen 9 9950X3D** (16 cores / 32 threads), **NVIDIA RTX 4090 (24 GB VRAM)**, and **128 GB DDR5 RAM**, running local LLMs (Ollama / vLLM) and read-only security agents for log triage, threat hunting, and draft playbook generation with human-in-the-loop approval.
+4. **Shared Storage (UnRAID NAS):** Centralized NFS/SMB storage for VM templates, shared disk images, backups, Terraform/Ansible state backups, and local AI model weights.
 
 ```mermaid
 flowchart TB
@@ -67,17 +68,18 @@ flowchart TB
         L1["Laptop Node 1\n(Proxmox VE)"]
         L2["Laptop Node 2\n(Proxmox VE)"]
         L3["Laptop Node 3\n(Proxmox VE)"]
-        IAM["Identity & Automation VMs\n(FreeIPA / AD + Ansible)"]
+        MGMT_IAC["Management Zone (VLAN 10)\nTerraform & Ansible Control Node"]
+        IAM["IAM & Test VMs\n(FreeIPA / AD + Workloads)"]
     end
 
     subgraph AIWorkstation["AI & SecOps Workstation (Bare-Metal)"]
         CPU_GPU["Ryzen 9 9950X3D (16C/32T) + RTX 4090 (24GB)\n+ 128GB DDR5"]
         OLLAMA["Local LLM Inference Engine\n(Ollama / vLLM)"]
-        AGENTS["Security & Automation Agents\n(Threat Hunting & Triage)"]
+        AGENTS["Security & Automation Agents\n(Read-Only Triage & Draft Playbooks)"]
     end
 
     subgraph Storage["Shared Storage"]
-        UNRAID["UnRAID NAS\n(NFS / Shared VM Storage & Model Backing)"]
+        UNRAID["UnRAID NAS\n(NFS / Shared VM Storage, State Backups & Models)"]
     end
 
     FW <-->|"VLAN Routing & DNS"| LabCluster
@@ -85,6 +87,10 @@ flowchart TB
     FW <-->|"VLAN Routing & API Access"| AIWorkstation
     FW <-->|"Internal VLANs & Traffic"| SO
     FW <-->|"Internal Routing"| SPLUNK
+
+    MGMT_IAC -.->|"Proxmox API / SSH / WinRM\n(Controlled Cross-VLAN)"| LabCluster
+    MGMT_IAC -.->|"Proxmox API / SSH\n(Controlled Cross-VLAN)"| EdgeAndSecOps
+    MGMT_IAC <-->|"State & Playbook Backups"| UNRAID
 
     LabCluster <-->|"Shared VM Storage (NFS)"| UNRAID
     LabCluster -->|"Syslog / Forwarder Logs"| SPLUNK
@@ -100,4 +106,5 @@ flowchart TB
     L1 <-->|"Corosync"| L2
     L2 <-->|"Corosync"| L3
     L1 <-->|"Corosync"| L3
-    IAM --- L1
+    MGMT_IAC --- L1
+    IAM --- L2
