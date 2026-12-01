@@ -144,34 +144,30 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 * **Automated Network Share & Log Store Auditing:** Queries network storage shares on VLAN 20 (Unraid NAS) to extract, structure, and parse archived log stores for long-term threat-hunting correlations.
 * **Automated Incident Response (IR) Playbooks:** Generates step-by-step mitigation workflows, containment instructions, and remediation checklists tailored to specific detection alerts.
 
-## Implementation Milestones
+<!--  
+- ✅
+- ⬜
+-->
+## Implementation & Milestone Checklist
 
-#### Phase 1: Perimeter Network & Storage Baseline
-- ✅ Configure pfSense router and establish core VLAN boundaries (Management, Storage, Compute, SecOps, AI).
-- ⬜ Configure Unbound DNS for centralized local resolution and internal zone overrides.
-- ✅ Provision UnRAID NAS with dedicated NFS datastore shares for hypervisor backing and backup archives.
+### 1. Network Fabric & Edge (VLANs 10–50)
+- ⬜ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
+- ⬜ Deploy and baseline pfSense routing, DNS, and inter-VLAN firewall rules (set gateways for VLANs 10–50, isolate WAN uplink, and create break-glass admin access)
+- ⬜ Verify SecOps/pfSense Proxmox host networking and 1 TB NVMe storage layout (confirm dual-NIC separation and VLAN routing into the LAN interface)
 
-#### Phase 2: Edge SecOps & Fleet Management Host
-- ✅ Provision standalone Proxmox VE hypervisor dedicated to core routing and security services.
-- ✅ Deploy Splunk SIEM Indexer and Security Onion sensor stack.
-- ✅ Install Proxmox Datacenter Manager (PDM) for out-of-band fleet visibility across all hypervisors.
+### 2. Storage & Hypervisor Fleet
+- ⬜ Stand up Unraid NAS on VLAN 20 with shares for VMs, backups, and log archives (verify cache pool health and NFS/SMB exports for lab nodes and log parsing)
+- ⬜ Bring up the 3-node Proxmox VE cluster (500 GB NVMe each) and Proxmox Datacenter Manager (confirm cluster quorum, storage pools, and centralized PDM fleet visibility)
 
-#### Phase 3: High-Availability Compute Cluster
-- ✅ Install Proxmox VE across 3 laptop hardware nodes.
-- ✅ Configure Corosync cluster state to establish reliable 3-node quorum.
-- ⬜ Attach UnRAID shared storage over dedicated VLAN 20 for central VM disk image storage.
+### 3. IaC & Git Control Plane (VLAN 10)
+- ⬜ Initialize Git repository structure with ADRs, topology docs, and IaC directories (sanitize secrets/IPs and establish branch/commit conventions for lab changes)
+- ⬜ Configure Terraform providers and base VM/template modules on VLAN 10 (test repeatable provisioning and teardown of lab guests)
+- ⬜ Build Ansible inventories and baseline hardening/service playbooks on VLAN 10 (automate OS bootstrapping, SSH/auth baselines, and log forwarder setup)
 
-#### Phase 4: Enterprise Identity & IaC Automation
-- ⬜ Deploy directory services (FreeIPA / Active Directory) for centralized LDAP/Kerberos domain authentication.
-- ⬜ Establish out-of-band "break-glass" administrative accounts on hypervisors and firewalls to prevent lockout loops.
-- ⬜ Standardize node deployment workflows using idempotent Ansible playbooks and Terraform manifests.
+### 4. Enterprise IAM & SecOps (VLANs 30 & 40)
+- ⬜ Deploy Enterprise IAM lab (FreeIPA / Active Directory) on VLAN 30 (validate LDAP/Kerberos authentication, DNS integration, and domain test clients)
+- ⬜ Deploy Security Onion and Splunk on VLAN 40 and verify telemetry ingestion (confirm IDS/PCAP capture, forwarder log shipping, and baseline dashboards)
 
-#### Phase 5: Security Telemetry & Log Pipeline Ingestion
-- ⬜ Install Splunk Universal Forwarders and configure `rsyslog` daemons across compute nodes.
-- ✅ Establish SPAN/TAP port mirroring from pfSense to Security Onion for network intrusion detection (IDS).
-- ⬜ Build custom SIEM parsing rules and audit logging dashboards.
-
-#### Phase 6: Local AI & Agentic SecOps Integration
-- ⬜ Deploy Ollama/vLLM inference engines on bare-metal hardware (Ryzen 9 9950X3D / RTX 4090 / 128 GB DDR5).
-- ⬜ Integrate local security agents with Splunk REST APIs using read-only service account tokens.
-- ⬜ Implement human-in-the-loop (HITL) approval workflows for AI-generated operational runbooks and proposed fixes.
+### 5. Local Agentic AI (VLAN 50)
+- ⬜ Provision local LLM runtime (Ollama / vLLM) on VLAN 50 workstation (verify GPU acceleration on RTX 4090 with Ryzen 9 9950X3D and 128 GB DDR5)
+- ⬜ Connect read-only and scoped security agents to VLANs 10, 20, 30, and 40 (enforce least-privilege pfSense rules for SIEM triage, log share parsing, and IaC/policy drafting)
