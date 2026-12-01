@@ -17,6 +17,17 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 
 ## 🏗️ Architecture Overview
+
+### Logical Network Segmentation Breakdown
+| VLAN ID | Segment Name | Primary Purpose & Scope | Key Hosts / Services |
+| :--- | :--- | :--- | :--- |
+| **VLAN 10** | **Management & IaC** | Out-of-band/admin access, cluster oversight, and Infrastructure as Code orchestration. | Proxmox VE UI/API, Proxmox Datacenter Manager, Terraform, Ansible, Git workflows, pfSense gateways |
+| **VLAN 20** | **Storage** | Centralized network storage, VM images/backups, and shared lab data over a dedicated storage path. | Unraid NAS |
+| **VLAN 30** | **Enterprise IAM Labs** | Isolated directory, authentication, and domain policy lab environment on the 3-node Proxmox cluster. | FreeIPA / Active Directory (AD) and test/domain VMs |
+| **VLAN 40** | **SecOps & Monitoring** | Security telemetry ingestion, packet/log analysis, intrusion detection, and threat hunting. | Security Onion, Splunk |
+| **VLAN 50** | **AI Workstation** | Local LLM hosting and autonomous security agent execution (penetration testing, security engineering, analyst workflows). | Local Agentic AI Workstation / Engine |
+
+### Key Tools and Services
 | Tool / Service | Role & Functionality | Primary Lab VLAN |
 | :--- | :--- | :--- |
 | ![Proxmox](https://img.shields.io/badge/Proxmox_VE-E57000?style=flat-square&logo=proxmox&logoColor=white) **Proxmox VE** | Bare-metal hypervisor powering virtualization across the SecOps/pfSense host and the 3-node cluster, overseen with Proxmox Datacenter Manager. | **VLAN 10** (Management) |
@@ -37,7 +48,7 @@ The infrastructure is organized into four operational zones (see [full architect
 2. **Management & Compute Cluster (3-Node Proxmox VE):** A 3-laptop high-availability cluster using Corosync quorum and shared NFS storage (UnRAID), hosting **Terraform and Ansible** on the **Management** zone (`VLAN 10`) alongside identity services (FreeIPA / Active Directory) and test workloads on isolated VLANs.
 3. **AI & SecOps Workstation (Bare-Metal Workstation):** Equipped with an **AMD Ryzen 9 9950X3D** (16 cores / 32 threads), **NVIDIA RTX 4090 (24 GB VRAM)**, and **128 GB DDR5 RAM**, running local LLMs (Ollama / vLLM) and read-only security agents for log triage, threat hunting, and draft playbook generation with human-in-the-loop approval.
 4. **Shared Storage (UnRAID NAS):** Centralized NFS/SMB storage for VM templates, shared disk images, backups, Terraform/Ansible state backups, and local AI model weights.
-
+### Basic Network and Infrastructure Diagram
 ```mermaid
 flowchart TB
     subgraph EDGE["WAN Uplink"]
