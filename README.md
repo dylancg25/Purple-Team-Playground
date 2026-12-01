@@ -3,20 +3,33 @@ The purpose of this project is to give myself an environment to always continue 
 
 I made a note of the plan to use local AI for agentic purposes in my lab, but I would also like to drop a disclaimer that I also implement the use of AI assistants/chatbots to help me develop this project and most optimally document it for you. While AI is not a permanent solution that can replace critical thinking, it is a great way to keep this project going with the limited free time that I have, and ensure problem solving and brainstorming move smooth and efficiently.
 
-## 🛠️ Core Operational Sectors & Implemented Tools
+## 🛠️ Core Operational Sectors
 
-| Operational Sector | Strategic Focus | Implemented Tools & Stack |
-| :--- | :--- | :--- |
-| **Hypervisor Architecture & Fleet Management** | High-availability compute, node isolation, out-of-band management, and centralized multi-cluster oversight. | • **Proxmox VE (3-Node Laptop Cluster):** Corosync quorum compute cluster.<br>• **Proxmox VE (SecOps/Edge Host):** Dedicated hypervisor for routing and SecOps.<br>• **Proxmox Datacenter Manager (PDM):** Cross-cluster visibility and management. |
-| **Enterprise Networking & Security Segmentation** | Zero-trust isolation, least-privilege traffic flows, and perimeter control across 5 dedicated subnets/VLANs. | • **pfSense:** Core perimeter firewall and router.<br>• **Unbound DNS:** Centralized local DNS resolution and host overrides.<br>• **Network VLANs:** Management (VLAN 10), Storage (VLAN 20), Enterprise IAM (VLAN 30), SecOps (VLAN 40), AI Engine (VLAN 50). |
-| **SecOps, Telemetry & Security Analytics** | Unified log ingestion, network threat detection, continuous monitoring, and security information parsing. | • **Splunk & Universal Forwarders:** SIEM log indexing, parsing, and audit analytics.<br>• **Security Onion:** Network Intrusion Detection (IDS), sensor monitoring, and traffic analysis.<br>
-| **Identity, Access & Storage Infrastructure** | Centralized domain directory services paired with reliable network-attached storage and out-of-band access. | • **FreeIPA / Active Directory (AD):** LDAP/Kerberos central domain authentication.<br>• **UnRAID NAS:** NFS datastores for shared VM images, backups, and model weights.<br>• **Break-Glass Auth:** Out-of-band local admin accounts on pfSense/Proxmox to avoid lockout loops. |
-| **Infrastructure-as-Code & Automation** | Declarative VM provisioning, idempotent host configuration, and repeatable lab builds. | • **Terraform:** Declarative Proxmox guest and template provisioning.<br>• **Ansible:** Idempotent OS bootstrapping, hardening, and role-based configuration.<br>• **Git & ADRs:** Versioned architecture records, runbooks, and sanitized lab configs. |
-| **Local AI & Agentic SecOps** | Privacy-preserving local LLM inference, log triage, and human-in-the-loop security analysis. | • **Ryzen 9 9950X3D + RTX 4090 + 128 GB DDR5:** Bare-metal local inference and agent workstation.<br>• **Ollama / vLLM:** Local open-weight model serving without external telemetry leaks.<br>• **Read-Only Security Agents:** Alert enrichment, log querying, and draft playbook generation. |
+| Operational Sector | Strategic Focus |
+| :--- | :--- |
+| **Hypervisor Architecture & Fleet Management** | High-availability compute, node isolation, out-of-band management, and centralized multi-cluster oversight. |
+| **Enterprise Networking & Security Segmentation** | Zero-trust isolation, least-privilege traffic flows, and perimeter control across 5 dedicated subnets/VLANs. |
+| **SecOps, Telemetry & Security Analytics** | Unified log ingestion, network threat detection, continuous monitoring, and security information parsing. |
+| **Identity, Access & Storage Infrastructure** | Centralized domain directory services paired with reliable network-attached storage and out-of-band access. |
+| **Infrastructure-as-Code & Automation** | Declarative VM provisioning, idempotent host configuration, and repeatable lab builds. |
+| **Local AI & Agentic SecOps** | Privacy-preserving local LLM inference, log triage, and human-in-the-loop security analysis. |
 
 
 
 ## 🏗️ Architecture Overview
+| Tool / Service | Role & Functionality | Primary Lab VLAN |
+| :--- | :--- | :--- |
+| ![Proxmox](https://img.shields.io/badge/Proxmox_VE-E57000?style=flat-square&logo=proxmox&logoColor=white) **Proxmox VE** | Bare-metal hypervisor powering virtualization across the SecOps/pfSense host and the 3-node cluster, overseen with Proxmox Datacenter Manager. | **VLAN 10** (Management) |
+| ![pfSense](https://img.shields.io/badge/pfSense-212121?style=flat-square&logo=pfsense&logoColor=white) **pfSense** | Virtualized firewall and Layer 3 router managing inter-VLAN routing, stateful filtering, and gateways across VLANs 10–50 plus the ISP WAN uplink. | **VLAN 10** (Gateways for 10–50) |
+| ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white) **Git / GitHub** | Version control system tracking changes across Ansible playbooks/inventories and Terraform configurations, alongside ADRs, topology diagrams, and documentation. | **VLAN 10** (IaC Control Plane) |
+| ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=flat-square&logo=terraform&logoColor=white) **Terraform** | Declarative Infrastructure as Code (IaC) tool managing automated VM lifecycle provisioning and lab infrastructure from the management/IaC zone. | **VLAN 10** (Management / IaC) |
+| ![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white) **Ansible** | Agentless configuration management engine automating host configuration, package setup, and repeatable lab orchestration from the management/IaC zone. | **VLAN 10** (Management / IaC) |
+| ![Unraid](https://img.shields.io/badge/Unraid-FF8C2F?style=flat-square&logo=linux&logoColor=white) **Unraid** | Centralized network-attached storage (NAS) hosting shared lab storage, VM/backup targets, and cached storage pools over the dedicated storage VLAN. | **VLAN 20** (Storage) |
+| ![FreeIPA](https://img.shields.io/badge/FreeIPA_/_Active_Directory-FF6600?style=flat-square&logo=redhat&logoColor=white) **FreeIPA / Active Directory** | Enterprise directory and identity services managing centralized authentication, Kerberos/LDAP policies, and domain testing on the 3-node cluster. | **VLAN 30** (Enterprise IAM Labs) |
+| ![Security Onion](https://img.shields.io/badge/Security_Onion-1E88E5?style=flat-square&logo=linux&logoColor=white) **Security Onion** | Security monitoring suite delivering network security monitoring, full packet capture, intrusion detection, and threat-hunting workflows. | **VLAN 40** (SecOps & Monitoring) |
+| ![Splunk](https://img.shields.io/badge/Splunk-000000?style=flat-square&logo=splunk&logoColor=white) **Splunk** | SIEM engine ingesting, indexing, and searching security logs, telemetry, and system events for log analysis and incident response. | **VLAN 40** (SecOps & Monitoring) |
+| ![Ollama](https://img.shields.io/badge/Local_Agentic_AI-000000?style=flat-square&logo=ollama&logoColor=white) **Local Agentic AI** | On-premise LLMs and autonomous agents running on the AI Workstation for penetration testing, security engineering, and security analyst workflows. | **VLAN 50** (AI Workstation) |
+
 
 The infrastructure is organized into four operational zones (see [full architecture details](docs/architecture.md) for VLAN IDs, IP subnets, firewall segmentation policies, hardware specifications, and telemetry/AI data flows):
 
@@ -92,6 +105,8 @@ flowchart TB
     class AI endp
     class NAS stor
 ```
+
+
 
 ## Implementation Milestones
 
