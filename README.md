@@ -57,54 +57,67 @@ The infrastructure is organized into four operational zones (see [full architect
 
 ```mermaid
 flowchart TB
-    subgraph EdgeAndSecOps["Network, DNS & SecOps Host (Proxmox VE)"]
-        FW["pfSense Firewall & Router\n(VLANs + Unbound DNS)"]
-        PDM["Proxmox Datacenter Manager\n(Unified Web UI)"]
-        SO["Security Onion\n(Network Monitoring / IDS)"]
-        SPLUNK["Splunk\n(SIEM & Log Indexing)"]
+    subgraph EDGE["WAN Uplink"]
+        WAN(["ISP WAN Uplink"])
     end
 
-    subgraph LabCluster["3-Laptop Proxmox Cluster (Corosync Quorum)"]
-        L1["Laptop Node 1\n(Proxmox VE)"]
-        L2["Laptop Node 2\n(Proxmox VE)"]
-        L3["Laptop Node 3\n(Proxmox VE)"]
-        MGMT_IAC["Management Zone (VLAN 10)\nTerraform & Ansible Control Node"]
-        IAM["IAM & Test VMs\n(FreeIPA / AD + Workloads)"]
+    subgraph SECOPS_PF_HOST["SecOps & pfSense Proxmox Host"]
+        PF{{"pfSense Router / Firewall<br/>VLAN Gateways: 10, 20, 30, 40, 50"}}
+        VSW["Proxmox Virtual Switch<br/>VLAN-Aware Bridge & Trunking"]
+        SECOPS_SVC["SecOps & Mgmt Services<br/>VLAN 40 SecOps / VLAN 10 Mgmt"]
     end
 
-    subgraph AIWorkstation["AI & SecOps Workstation (Bare-Metal)"]
-        CPU_GPU["Ryzen 9 9950X3D (16C/32T) + RTX 4090 (24GB)\n+ 128GB DDR5"]
-        OLLAMA["Local LLM Inference Engine\n(Ollama / vLLM)"]
-        AGENTS["Security & Automation Agents\n(Read-Only Triage & Draft Playbooks)"]
+    subgraph SWITCH_FABRIC["Physical Switching Layer"]
+        TPLINK["TP-Link 8-Port Switch<br/>802.1Q VLANs & PVIDs"]
+        NETGEAR["Netgear 8-Port Switch<br/>Cluster Access & Uplink"]
     end
 
-    subgraph Storage["Shared Storage"]
-        UNRAID["UnRAID NAS\n(NFS / Shared VM Storage, State Backups & Models)"]
+    subgraph CLUSTER_ZONE["3-Node Proxmox Cluster"]
+        N1(["Cluster Node 1"])
+        N2(["Cluster Node 2"])
+        N3(["Cluster Node 3"])
+        IAM["Enterprise IAM Labs<br/>VLAN 30"]
     end
 
-    FW <-->|"VLAN Routing & DNS"| LabCluster
-    FW <-->|"VLAN Routing & DNS"| UNRAID
-    FW <-->|"VLAN Routing & API Access"| AIWorkstation
-    FW <-->|"Internal VLANs & Traffic"| SO
-    FW <-->|"Internal Routing"| SPLUNK
+    subgraph ENDPOINTS["Endpoints"]
+        AI["AI Workstation / Engine<br/>VLAN 50"]
+    end
 
-    MGMT_IAC -.->|"Proxmox API / SSH / WinRM\n(Controlled Cross-VLAN)"| LabCluster
-    MGMT_IAC -.->|"Proxmox API / SSH\n(Controlled Cross-VLAN)"| EdgeAndSecOps
-    MGMT_IAC <-->|"State & Playbook Backups"| UNRAID
+    subgraph STORAGE["Storage"]
+        NAS[("Unraid NAS<br/>VLAN 20")]
+    end
 
-    LabCluster <-->|"Shared VM Storage (NFS)"| UNRAID
-    LabCluster -->|"Syslog / Forwarder Logs"| SPLUNK
-    LabCluster -.->|"Mirrored / Routed Traffic"| SO
+    WAN <-->|"WAN Uplink"| PF
+    PF <-->|"Virtual Switch"| VSW
+    VSW <-->|"VLAN 40 & VLAN 10"| SECOPS_SVC
+    VSW <-->|"802.1Q Trunk"| TPLINK
 
-    AGENTS -.->|"Read-Only Log Queries (API)"| SPLUNK
-    AGENTS -.->|"Local Model Ingestion"| OLLAMA
-    CPU_GPU --- OLLAMA
+    TPLINK <-->|"Inter-Switch VLAN Link"| NETGEAR
+    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N1
+    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N2
+    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N3
 
-    PDM -.->|"API Monitoring & Control"| LabCluster
-    PDM -.->|"API Monitoring & Control"| EdgeAndSecOps
+    IAM --- N1
+    IAM --- N2
+    IAM --- N3
 
-    L1 <-->|"Corosync"| L2
-    L2 <-->|"Corosync"| L3
-    L1 <-->|"Corosync"| L3
-    MGMT_IAC --- L1
-    IAM --- L2
+    TPLINK <-->|"VLAN 50"| AI
+    TPLINK <-->|"VLAN 20"| NAS
+
+    classDef edge fill:#eef4ff,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef host fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
+    classDef vsw fill:#ecfeff,stroke:#0891b2,stroke-width:1.5px,color:#0f172a
+    classDef sw fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#0f172a
+    classDef cluster fill:#faf5ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a
+    classDef iam fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef endp fill:#fdf2f8,stroke:#db2777,stroke-width:1.5px,color:#0f172a
+    classDef stor fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a
+
+    class WAN edge
+    class PF,SECOPS_SVC host
+    class VSW vsw
+    class TPLINK,NETGEAR sw
+    class N1,N2,N3 cluster
+    class IAM iam
+    class AI endp
+    class NAS stor
