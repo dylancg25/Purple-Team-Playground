@@ -14,8 +14,6 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | **Infrastructure-as-Code & Automation** | Declarative VM provisioning, idempotent host configuration, and repeatable lab builds. |
 | **Local AI & Agentic SecOps** | Privacy-preserving local LLM inference, log triage, and human-in-the-loop security analysis. |
 
-
-
 ## 🏗️ Architecture Overview
 
 ### Logical Network Segmentation Breakdown
@@ -41,14 +39,8 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | ![Splunk](https://img.shields.io/badge/Splunk-000000?style=flat-square&logo=splunk&logoColor=white) **Splunk** | SIEM engine ingesting, indexing, and searching security logs, telemetry, and system events for log analysis and incident response. | **VLAN 40** (SecOps & Monitoring) |
 | ![Ollama](https://img.shields.io/badge/Local_Agentic_AI-000000?style=flat-square&logo=ollama&logoColor=white) **Local Agentic AI** | On-premise LLMs and autonomous agents running on the AI Workstation for penetration testing, security engineering, and security analyst workflows. | **VLAN 50** (AI Workstation) |
 
-
-The infrastructure is organized into four operational zones (see [full architecture details](docs/architecture.md) for VLAN IDs, IP subnets, firewall segmentation policies, hardware specifications, and telemetry/AI data flows):
-
-1. **Network, DNS & SecOps Host (Standalone Proxmox VE):** Handles perimeter routing (pfSense), centralized DNS (Unbound), network threat detection (Security Onion), SIEM log analytics (Splunk), and out-of-band fleet visibility via Proxmox Datacenter Manager (PDM).
-2. **Management & Compute Cluster (3-Node Proxmox VE):** A 3-laptop high-availability cluster using Corosync quorum and shared NFS storage (UnRAID), hosting **Terraform and Ansible** on the **Management** zone (`VLAN 10`) alongside identity services (FreeIPA / Active Directory) and test workloads on isolated VLANs.
-3. **AI & SecOps Workstation (Bare-Metal Workstation):** Equipped with an **AMD Ryzen 9 9950X3D** (16 cores / 32 threads), **NVIDIA RTX 4090 (24 GB VRAM)**, and **128 GB DDR5 RAM**, running local LLMs (Ollama / vLLM) and read-only security agents for log triage, threat hunting, and draft playbook generation with human-in-the-loop approval.
-4. **Shared Storage (UnRAID NAS):** Centralized NFS/SMB storage for VM templates, shared disk images, backups, Terraform/Ansible state backups, and local AI model weights.
 ### Basic Network and Infrastructure Diagram
+
 ```mermaid
 flowchart TB
     subgraph EDGE["WAN Uplink"]
@@ -115,6 +107,58 @@ flowchart TB
     class IAM iam
     class AI endp
     class NAS stor
+```
+```mermaid
+flowchart LR
+    subgraph EDGE["WAN Edge"]
+        WAN(["ISP WAN"])
+    end
+
+    subgraph HOST["SecOps & pfSense Host"]
+        PF{{"pfSense Firewall<br/>VLANs 10–50"}}
+        VSW["Proxmox Virtual Switch<br/>802.1Q Bridge"]
+        SVC["SecOps & Mgmt<br/>VLANs 40 & 10"]
+    end
+
+    subgraph SW["Physical Switches"]
+        TPLINK["TP-Link 8-Port<br/>802.1Q & PVIDs"]
+        NETGEAR["Netgear 8-Port<br/>Cluster & VLANs"]
+    end
+
+    subgraph CLUS["3-Node Proxmox Cluster"]
+        N1(["Node 1"])
+        N2(["Node 2"])
+        N3(["Node 3"])
+    end
+
+    subgraph IAM_BOX["IAM Lab"]
+        IAM["Enterprise IAM Labs<br/>VLAN 30"]
+    end
+
+    subgraph AI_BOX["AI Engine"]
+        AI["AI Workstation<br/>VLAN 50"]
+    end
+
+    subgraph NAS_BOX["Storage"]
+        NAS[("Unraid NAS<br/>VLAN 20")]
+    end
+
+    WAN <--> PF
+    PF <--> VSW
+    VSW <--> SVC
+    VSW <-->|"Trunk"| TPLINK
+
+    TPLINK <-->|"Trunk"| NETGEAR
+    NETGEAR <-->|"VLANs 10 & 30"| N1
+    NETGEAR <-->|"VLANs 10 & 30"| N2
+    NETGEAR <-->|"VLANs 10 & 30"| N3
+
+    N1 --- IAM
+    N2 --- IAM
+    N3 --- IAM
+
+    TPLINK <-->|"VLAN 50"| AI
+    TPLINK <-->|"VLAN 20"| NAS
 ```
 
 ## Local Agentic AI & Autonomous Security Operations
