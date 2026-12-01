@@ -117,7 +117,31 @@ flowchart TB
     class NAS stor
 ```
 
+## Local Agentic AI & Autonomous Security Operations
 
+To maintain strict data privacy, zero external API latency, and complete off-grid autonomy, the lab leverages local LLM models and specialized agentic frameworks hosted on the high-performance AI Workstation (**VLAN 50**). Powered by an **AMD Ryzen 9 9950X3D CPU**, an **NVIDIA RTX 4090 GPU (24GB VRAM)**, and **128 GB of DDR5 RAM**, this bare-metal engine runs local open-weight model serving (via Ollama / vLLM) for real-time inference and agent execution.
+
+Operating under least-privilege pfSense firewall rules, these autonomous agents interact with lab infrastructure across **VLAN 10** (IaC/Management control planes), **VLAN 30** (Enterprise IAM & domain targets), and **VLAN 40** (SecOps/Monitoring telemetry)—as well as **VLAN 20** (Storage) for automated log parsing on shared Unraid network stores—to execute domain-specific security workflows.
+
+---
+
+### Specialized Security Agent Roles (Implementation is pending genera infrastructure completion)
+
+#### 🔴 Penetration Testing & Red Teaming Agents
+* **Automated Reconnaissance & Attack Surface Mapping:** Coordinates network sweeps, enumerates target service banners, and maps entry points across lab VLANs without requiring manual command syntax construction.
+* **Exploit Payload Crafting & Verification:** Generates customized proof-of-concept (PoC) scripts and payload variants tailored to detected vulnerabilities inside isolated lab targets.
+* **Post-Exploitation & Privilege Escalation Analysis:** Parses local configuration dumps, system logs, and directory structures across VLAN 30 to highlight potential escalation paths and misconfigured permissions.
+
+#### 🛡️ Security Engineering & Infrastructure Agents
+* **Automated Hardening & Playbook Generation:** Converts security baseline audit findings into ready-to-test Ansible playbooks and Terraform updates for rapid deployment across Proxmox nodes on VLAN 10.
+* **Firewall & ACL Policy Auditing:** Evaluates complex pfSense rulesets, routing tables, and 802.1Q VLAN boundary definitions to flag unintended inter-VLAN exposure or gateway leaks.
+* **Detection Rule Engineering:** Synthesizes threat intelligence and vulnerability details into actionable Sigma, Snort, and YARA rules for immediate ingestion by monitoring sensors.
+
+#### 🔵 Security Analyst & Threat Hunting Agents
+* **SIEM Alert Triage & Context Aggregation:** Ingests raw security telemetry from Splunk and Security Onion on VLAN 40 to synthesize high-confidence incident summaries and reconstruct attack timelines.
+* **PCAP & Traffic Anomaly Parsing:** Analyzes full packet captures to detect hidden command-and-control (C2) beaconing patterns, unauthorized DNS tunneling, or unexpected protocol deviations.
+* **Automated Network Share & Log Store Auditing:** Queries network storage shares on VLAN 20 (Unraid NAS) to extract, structure, and parse archived log stores for long-term threat-hunting correlations.
+* **Automated Incident Response (IR) Playbooks:** Generates step-by-step mitigation workflows, containment instructions, and remediation checklists tailored to specific detection alerts.
 
 ## Implementation Milestones
 
