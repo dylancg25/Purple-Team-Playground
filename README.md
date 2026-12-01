@@ -14,37 +14,7 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | **Infrastructure-as-Code & Automation** | Declarative VM provisioning, idempotent host configuration, and repeatable lab builds. | • **Terraform:** Declarative Proxmox guest and template provisioning.<br>• **Ansible:** Idempotent OS bootstrapping, hardening, and role-based configuration.<br>• **Git & ADRs:** Versioned architecture records, runbooks, and sanitized lab configs. |
 | **Local AI & Agentic SecOps** | Privacy-preserving local LLM inference, log triage, and human-in-the-loop security analysis. | • **Ryzen 9 9950X3D + RTX 4090 + 128 GB DDR5:** Bare-metal local inference and agent workstation.<br>• **Ollama / vLLM:** Local open-weight model serving without external telemetry leaks.<br>• **Read-Only Security Agents:** Alert enrichment, log querying, and draft playbook generation. |
 
-## Implementation Milestones
 
-#### Phase 1: Perimeter Network & Storage Baseline
-- ✅ Configure pfSense router and establish core VLAN boundaries (Management, Storage, Compute, SecOps, AI).
-- ⬜ Configure Unbound DNS for centralized local resolution and internal zone overrides.
-- ✅ Provision UnRAID NAS with dedicated NFS datastore shares for hypervisor backing and backup archives.
-
-#### Phase 2: Edge SecOps & Fleet Management Host
-- ✅ Provision standalone Proxmox VE hypervisor dedicated to core routing and security services.
-- ✅ Deploy Splunk SIEM Indexer and Security Onion sensor stack.
-- ✅ Install Proxmox Datacenter Manager (PDM) for out-of-band fleet visibility across all hypervisors.
-
-#### Phase 3: High-Availability Compute Cluster
-- ✅ Install Proxmox VE across 3 laptop hardware nodes.
-- ✅ Configure Corosync cluster state to establish reliable 3-node quorum.
-- ⬜ Attach UnRAID shared storage over dedicated VLAN 20 for central VM disk image storage.
-
-#### Phase 4: Enterprise Identity & IaC Automation
-- ⬜ Deploy directory services (FreeIPA / Active Directory) for centralized LDAP/Kerberos domain authentication.
-- ⬜ Establish out-of-band "break-glass" administrative accounts on hypervisors and firewalls to prevent lockout loops.
-- ⬜ Standardize node deployment workflows using idempotent Ansible playbooks and Terraform manifests.
-
-#### Phase 5: Security Telemetry & Log Pipeline Ingestion
-- ⬜ Install Splunk Universal Forwarders and configure `rsyslog` daemons across compute nodes.
-- ✅ Establish SPAN/TAP port mirroring from pfSense to Security Onion for network intrusion detection (IDS).
-- ⬜ Build custom SIEM parsing rules and audit logging dashboards.
-
-#### Phase 6: Local AI & Agentic SecOps Integration
-- ⬜ Deploy Ollama/vLLM inference engines on bare-metal hardware (Ryzen 9 9950X3D / RTX 4090 / 128 GB DDR5).
-- ⬜ Integrate local security agents with Splunk REST APIs using read-only service account tokens.
-- ⬜ Implement human-in-the-loop (HITL) approval workflows for AI-generated operational runbooks and proposed fixes.
 
 ## 🏗️ Architecture Overview
 
@@ -121,3 +91,36 @@ flowchart TB
     class IAM iam
     class AI endp
     class NAS stor
+```
+
+## Implementation Milestones
+
+#### Phase 1: Perimeter Network & Storage Baseline
+- ✅ Configure pfSense router and establish core VLAN boundaries (Management, Storage, Compute, SecOps, AI).
+- ⬜ Configure Unbound DNS for centralized local resolution and internal zone overrides.
+- ✅ Provision UnRAID NAS with dedicated NFS datastore shares for hypervisor backing and backup archives.
+
+#### Phase 2: Edge SecOps & Fleet Management Host
+- ✅ Provision standalone Proxmox VE hypervisor dedicated to core routing and security services.
+- ✅ Deploy Splunk SIEM Indexer and Security Onion sensor stack.
+- ✅ Install Proxmox Datacenter Manager (PDM) for out-of-band fleet visibility across all hypervisors.
+
+#### Phase 3: High-Availability Compute Cluster
+- ✅ Install Proxmox VE across 3 laptop hardware nodes.
+- ✅ Configure Corosync cluster state to establish reliable 3-node quorum.
+- ⬜ Attach UnRAID shared storage over dedicated VLAN 20 for central VM disk image storage.
+
+#### Phase 4: Enterprise Identity & IaC Automation
+- ⬜ Deploy directory services (FreeIPA / Active Directory) for centralized LDAP/Kerberos domain authentication.
+- ⬜ Establish out-of-band "break-glass" administrative accounts on hypervisors and firewalls to prevent lockout loops.
+- ⬜ Standardize node deployment workflows using idempotent Ansible playbooks and Terraform manifests.
+
+#### Phase 5: Security Telemetry & Log Pipeline Ingestion
+- ⬜ Install Splunk Universal Forwarders and configure `rsyslog` daemons across compute nodes.
+- ✅ Establish SPAN/TAP port mirroring from pfSense to Security Onion for network intrusion detection (IDS).
+- ⬜ Build custom SIEM parsing rules and audit logging dashboards.
+
+#### Phase 6: Local AI & Agentic SecOps Integration
+- ⬜ Deploy Ollama/vLLM inference engines on bare-metal hardware (Ryzen 9 9950X3D / RTX 4090 / 128 GB DDR5).
+- ⬜ Integrate local security agents with Splunk REST APIs using read-only service account tokens.
+- ⬜ Implement human-in-the-loop (HITL) approval workflows for AI-generated operational runbooks and proposed fixes.
