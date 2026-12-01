@@ -118,6 +118,7 @@ flowchart TB
 ```
 
 ## Local Agentic AI & Autonomous Security Operations
+ (Implementation is pending general infrastructure completion)
 
 To maintain strict data privacy, zero external API latency, and complete off-grid autonomy, the lab leverages local LLM models and specialized agentic frameworks hosted on the high-performance AI Workstation (**VLAN 50**). Powered by an **AMD Ryzen 9 9950X3D CPU**, an **NVIDIA RTX 4090 GPU (24GB VRAM)**, and **128 GB of DDR5 RAM**, this bare-metal engine runs local open-weight model serving (via Ollama / vLLM) for real-time inference and agent execution.
 
@@ -125,7 +126,7 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 
 ---
 
-### Specialized Security Agent Roles (Implementation is pending general infrastructure completion)
+### Specialized Security Agent Roles
 
 #### 🔴 Penetration Testing & Red Teaming Agents
 * **Automated Reconnaissance & Attack Surface Mapping:** Coordinates network sweeps, enumerates target service banners, and maps entry points across lab VLANs without requiring manual command syntax construction.
