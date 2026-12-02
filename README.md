@@ -22,7 +22,7 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 ## Repository Navigation
 
 ```text
-homelab/
+.
 ├── ai-agents/          # Local LLM agent prompts, tools, and scoped workflows (VLAN 50)
 ├── configs/            # Sanitized switch port maps, VLAN baselines, and service templates
 ├── diagrams/           # Exported topology renders (SVG/PNG) and visual assets
