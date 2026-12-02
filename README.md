@@ -7,7 +7,7 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 ```text
 .
-├── ai-agents/          # Local LLM agent prompts, tools, and scoped security workflows
+├── ai-agents/README.md          # Local LLM agent prompts, tools, and scoped security workflows
 ├── configs/            # Switch port mappings, 802.1Q VLAN setups, and service templates
 ├── diagrams/           # Network topology renders, SVG/PNG assets, and visual exports
 ├── docs/               # System documentation, design decisions, and operational guides
@@ -17,6 +17,22 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
     ├── ansible/
     │   └── roles/      # Modular Ansible roles for bootstrapping and host hardening
     └── terraform/      # Declarative Terraform templates for lab guest provisioning
+```
+
+## Repository Navigation
+
+```text
+homelab/
+├── ai-agents/          # Local LLM agent prompts, tools, and scoped workflows (VLAN 50)
+├── configs/            # Sanitized switch port maps, VLAN baselines, and service templates
+├── diagrams/           # Exported topology renders (SVG/PNG) and visual assets
+├── docs/
+│   ├── adrs/           # Architectural Decision Records (design rationale & trade-offs)
+│   └── runbooks/       # Operational procedures, validation checks, and recovery guides
+└── iac/
+    ├── ansible/
+    │   └── roles/      # Reusable Ansible roles for bootstrapping, hardening & agents
+    └── terraform/      # Declarative Terraform modules for lab guest provisioning
 ```
 
 ## 🛠️ Core Operational Sectors
