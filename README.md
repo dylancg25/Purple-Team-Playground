@@ -3,6 +3,22 @@ The purpose of this project is to give myself an environment to always continue 
 
 I made a note of the plan to use local AI for agentic purposes in my lab, but I would also like to drop a disclaimer that I also implement the use of AI assistants/chatbots to help me develop this project and most optimally document it for you. While AI is not a permanent solution that can replace critical thinking, it is a great way to keep this project going with the limited free time that I have, and ensure problem solving and brainstorming move smooth and efficiently.
 
+## Repository Structure
+
+```text
+.
+├── ai-agents/          # Local LLM agent prompts, tools, and scoped security workflows
+├── configs/            # Switch port mappings, 802.1Q VLAN setups, and service templates
+├── diagrams/           # Network topology renders, SVG/PNG assets, and visual exports
+├── docs/               # System documentation, design decisions, and operational guides
+│   ├── adrs/           # Architectural Decision Records (ADRs)
+│   └── runbooks/       # Step-by-step operational and recovery runbooks
+└── iac/                # Infrastructure as Code provisioning and configuration playbooks
+    ├── ansible/
+    │   └── roles/      # Modular Ansible roles for bootstrapping and host hardening
+    └── terraform/      # Declarative Terraform templates for lab guest provisioning
+```
+
 ## 🛠️ Core Operational Sectors
 
 | Operational Sector | Strategic Focus |
