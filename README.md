@@ -43,52 +43,47 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 ```mermaid
 flowchart TB
-    subgraph EDGE["WAN Uplink"]
-        WAN(["ISP WAN Uplink"])
+    WAN(["ISP WAN Uplink"])
+
+    subgraph SECOPS_HOST["SecOps & pfSense Host (1TB NVMe)"]
+        PF{{"pfSense Firewall / Router<br/>VLANs 10, 20, 30, 40, 50"}}
+        VSW["Proxmox Virtual Switch<br/>VLAN-Aware Bridge"]
+        SECOPS_SVC["Security Onion, Splunk & PDM<br/>VLAN 40 SecOps / VLAN 10 Mgmt"]
     end
 
-    subgraph SECOPS_PF_HOST["SecOps & pfSense Proxmox Host"]
-        PF{{"pfSense Router / Firewall<br/>VLAN Gateways: 10, 20, 30, 40, 50"}}
-        VSW["Proxmox Virtual Switch<br/>VLAN-Aware Bridge & Trunking"]
-        SECOPS_SVC["SecOps & Mgmt Services<br/>VLAN 40 SecOps / VLAN 10 Mgmt"]
+    subgraph SW_HOST["TP-Link TL-SG108E Switch"]
+        TPLINK["8-Port Smart Switch<br/>802.1Q VLANs & PVIDs"]
     end
 
-    subgraph SWITCH_FABRIC["Physical Switching Layer"]
-        TPLINK["TP-Link 8-Port Switch<br/>802.1Q VLANs & PVIDs"]
-        NETGEAR["Netgear 8-Port Switch<br/>Cluster Access & Uplink"]
+    subgraph CLUSTER_HOSTS["3-Node Proxmox Cluster (3x Laptops, 500GB NVMe Each)"]
+        N1(["Node 1"])
+        N2(["Node 2"])
+        N3(["Node 3"])
+        IAM["Enterprise IAM Labs (FreeIPA / AD)<br/>VLAN 30"]
     end
 
-    subgraph CLUSTER_ZONE["3-Node Proxmox Cluster"]
-        N1(["Cluster Node 1"])
-        N2(["Cluster Node 2"])
-        N3(["Cluster Node 3"])
-        IAM["Enterprise IAM Labs<br/>VLAN 30"]
+    subgraph AI_HOST["AI Workstation (Ryzen 9 9950X3D, RTX 4090, 128GB DDR5)"]
+        AI["Local LLM & Security Agents<br/>VLAN 50"]
     end
 
-    subgraph ENDPOINTS["Endpoints"]
-        AI["AI Workstation / Engine<br/>VLAN 50"]
-    end
-
-    subgraph STORAGE["Storage"]
-        NAS[("Unraid NAS<br/>VLAN 20")]
+    subgraph NAS_HOST["Unraid NAS Host"]
+        NAS[("Unraid Shares, VMs & Logs<br/>VLAN 20")]
     end
 
     WAN <-->|"WAN Uplink"| PF
-    PF <-->|"Virtual Switch"| VSW
-    VSW <-->|"VLAN 40 & VLAN 10"| SECOPS_SVC
-    VSW <-->|"802.1Q Trunk"| TPLINK
+    PF <-->|"Virtual Bridge"| VSW
+    VSW <-->|"VLANs 40 & 10"| SECOPS_SVC
+    VSW <-->|"802.1Q Trunk (Port 1)"| TPLINK
 
-    TPLINK <-->|"Inter-Switch VLAN Link"| NETGEAR
-    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N1
-    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N2
-    NETGEAR <-->|"Cluster, VLAN 10 & VLAN 30"| N3
+    TPLINK <-->|"Port 2 (VLAN 10/30)"| N1
+    TPLINK <-->|"Port 3 (VLAN 10/30)"| N2
+    TPLINK <-->|"Port 4 (VLAN 10/30)"| N3
+    TPLINK <-->|"Port 6 (VLAN 50)"| AI
+    TPLINK <-->|"Port 5 (VLAN 20)"| NAS
 
-    IAM --- N1
-    IAM --- N2
-    IAM --- N3
-
-    TPLINK <-->|"VLAN 50"| AI
-    TPLINK <-->|"VLAN 20"| NAS
+    N1 --- IAM
+    N2 --- IAM
+    N3 --- IAM
 
     classDef edge fill:#eef4ff,stroke:#2563eb,stroke-width:2px,color:#0f172a
     classDef host fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
@@ -102,64 +97,14 @@ flowchart TB
     class WAN edge
     class PF,SECOPS_SVC host
     class VSW vsw
-    class TPLINK,NETGEAR sw
+    class TPLINK sw
     class N1,N2,N3 cluster
     class IAM iam
     class AI endp
     class NAS stor
 ```
-```mermaid
-flowchart LR
-    subgraph EDGE["WAN Edge"]
-        WAN(["ISP WAN"])
-    end
 
-    subgraph HOST["SecOps & pfSense Host"]
-        PF{{"pfSense Firewall<br/>VLANs 10–50"}}
-        VSW["Proxmox Virtual Switch<br/>802.1Q Bridge"]
-        SVC["SecOps & Mgmt<br/>VLANs 40 & 10"]
-    end
 
-    subgraph SW["Physical Switches"]
-        TPLINK["TP-Link 8-Port<br/>802.1Q & PVIDs"]
-        NETGEAR["Netgear 8-Port<br/>Cluster & VLANs"]
-    end
-
-    subgraph CLUS["3-Node Proxmox Cluster"]
-        N1(["Node 1"])
-        N2(["Node 2"])
-        N3(["Node 3"])
-    end
-
-    subgraph IAM_BOX["IAM Lab"]
-        IAM["Enterprise IAM Labs<br/>VLAN 30"]
-    end
-
-    subgraph AI_BOX["AI Engine"]
-        AI["AI Workstation<br/>VLAN 50"]
-    end
-
-    subgraph NAS_BOX["Storage"]
-        NAS[("Unraid NAS<br/>VLAN 20")]
-    end
-
-    WAN <--> PF
-    PF <--> VSW
-    VSW <--> SVC
-    VSW <-->|"Trunk"| TPLINK
-
-    TPLINK <-->|"Trunk"| NETGEAR
-    NETGEAR <-->|"VLANs 10 & 30"| N1
-    NETGEAR <-->|"VLANs 10 & 30"| N2
-    NETGEAR <-->|"VLANs 10 & 30"| N3
-
-    N1 --- IAM
-    N2 --- IAM
-    N3 --- IAM
-
-    TPLINK <-->|"VLAN 50"| AI
-    TPLINK <-->|"VLAN 20"| NAS
-```
 
 ## Local Agentic AI & Autonomous Security Operations
  (Implementation is pending general infrastructure completion)
