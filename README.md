@@ -21,18 +21,29 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 ## Repository Navigation
 
-```text
-.
-├── ai-agents/          # Local LLM agent prompts, tools, and scoped workflows (VLAN 50)
-├── configs/            # Sanitized switch port maps, VLAN baselines, and service templates
-├── diagrams/           # Exported topology renders (SVG/PNG) and visual assets
-├── docs/
-│   ├── adrs/           # Architectural Decision Records (design rationale & trade-offs)
-│   └── runbooks/       # Operational procedures, validation checks, and recovery guides
-└── iac/
-    ├── ansible/
-    │   └── roles/      # Reusable Ansible roles for bootstrapping, hardening & agents
-    └── terraform/      # Declarative Terraform modules for lab guest provisioning
+```mermaid
+flowchart LR
+    ROOT["homelab/"] --> AGENTS["ai-agents/"]
+    ROOT --> CFG["configs/"]
+    ROOT --> DIAG["diagrams/"]
+    ROOT --> DOCS["docs/"]
+    ROOT --> IAC["iac/"]
+
+    DOCS --> ADRS["adrs/"]
+    DOCS --> RUNB["runbooks/"]
+
+    IAC --> ANS["ansible/roles/"]
+    IAC --> TF["terraform/"]
+
+    click AGENTS "./ai-agents/README.md" "Open ai-agents/"
+    click CFG "./configs/README.md" "Open configs/"
+    click DIAG "./diagrams/README.md" "Open diagrams/"
+    click DOCS "./docs/README.md" "Open docs/"
+    click ADRS "./docs/adrs/README.md" "Open docs/adrs/"
+    click RUNB "./docs/runbooks/README.md" "Open docs/runbooks/"
+    click IAC "./iac/README.md" "Open iac/"
+    click ANS "./iac/ansible/roles/README.md" "Open iac/ansible/roles/"
+    click TF "./iac/terraform/README.md" "Open iac/terraform/"
 ```
 
 ## 🛠️ Core Operational Sectors
