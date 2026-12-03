@@ -13,7 +13,7 @@ Integrating Artificial Intelligence (AI) and Large Language Models (LLMs) into s
 1. **Data Exfiltration & Privacy Violations:** Sending internal system logs, network topologies, active directory structures, firewall configurations, and incident telemetry to third-party APIs exposes sensitive lab infrastructure parameters.
 2. **Autonomous Execution Risks:** Unrestricted AI agents with write capabilities could execute unintended or destructive infrastructure changes (e.g., altering pfSense firewall rules, deleting VM state, or misconfiguring active directory nodes).
 
-The lab requires an AI execution model that enables agentic triage and automated reasoning while enforcing absolute telemetry privacy and strict execution safety boundaries.
+The lab requires an AI execution model that enables agentic triage and automated reasoning while enforcing absolute telemetry privacy and strict execution safety boundaries. (Obviously we're roleplaying here. But assuming we're doing some serious work this is the stance I would take 9 times out of 10)
 
 ---
 

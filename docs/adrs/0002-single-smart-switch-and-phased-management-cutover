@@ -1,0 +1,29 @@
+# ADR-002: Single Smart Switch and Phased Management Cutover
+
+* **Status:** Accepted
+* **Date:** 2026-12-03
+* **Context:** 8-Port Smart Switch Topology and Safe VLAN Rollout on Proxmox, Unraid, and Workstation Links
+
+## Context and Problem Statement
+
+Managing trunking, access ports, and VLAN migrations across multiple switches or changing management PVIDs abruptly on active links can cause lockouts, split configuration state, or missed 802.1Q tags during lab build-out.
+
+The lab needs a straightforward switching baseline that supports 802.1Q VLANs (`10–50`) and uplinks to the general home network while keeping management access reliable while tagged VLANs are built and verified.
+
+
+## Decision
+
+Standardize the lab switching tier on a **single 8-port smart switch** with an uplink to the home switch, and use a **phased cutover** that keeps a working baseline (`PVID 1` / untagged management path) active on key links while bringing up and testing tagged VLANs (`20–50`) before migrating management to **VLAN 10**.
+
+## Consequences
+
+### Positive
+
+* **Simpler hardware and port management:** A single smart switch avoids cross-switch trunk drift and keeps port roles and VLAN memberships easy to audit.
+* **Lower lockout risk during build-out:** Keeping a known-good management (referring to having the Management Subnet be on vlan 1 and not tagged as 10) path intact while configuring tagged VLANs lets you verify interfaces, routes, and firewall rules without losing access to pfSense or the switch UI.
+* **Controlled cutover:** Testing VLAN 10 on a spare/test port before moving active workstation or trunk ports reduces unexpected downtime.
+
+### Negative / Trade-Offs
+
+* **Port count ceiling:** An 8-port switch requires deliberate port allocation across pfSense, Unraid, Proxmox cluster nodes, workstation, test port, and home uplink.
+* **Temporary dual-state during rollout:** Maintaining a temporary management baseline until final cutover to VLAN 10 requires a deliberate final cleanup step so no temporary settings linger.
