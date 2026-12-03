@@ -5,46 +5,16 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 
 ## Repository Structure
 
-```text
-.
-├── ai-agents/README.md          # Local LLM agent prompts, tools, and scoped security workflows
-├── configs/            # Switch port mappings, 802.1Q VLAN setups, and service templates
-├── diagrams/           # Network topology renders, SVG/PNG assets, and visual exports
-├── docs/               # System documentation, design decisions, and operational guides
-│   ├── adrs/           # Architectural Decision Records (ADRs)
-│   └── runbooks/       # Step-by-step operational and recovery runbooks
-└── iac/                # Infrastructure as Code provisioning and configuration playbooks
-    ├── ansible/
-    │   └── roles/      # Modular Ansible roles for bootstrapping and host hardening
-    └── terraform/      # Declarative Terraform templates for lab guest provisioning
-```
-
-## Repository Navigation
-
-```mermaid
-flowchart LR
-    ROOT["homelab/"] --> AGENTS["ai-agents/"]
-    ROOT --> CFG["configs/"]
-    ROOT --> DIAG["diagrams/"]
-    ROOT --> DOCS["docs/"]
-    ROOT --> IAC["iac/"]
-
-    DOCS --> ADRS["adrs/"]
-    DOCS --> RUNB["runbooks/"]
-
-    IAC --> ANS["ansible/roles/"]
-    IAC --> TF["terraform/"]
-
-    click AGENTS "./ai-agents/README.md" "Open ai-agents/"
-    click CFG "./configs/README.md" "Open configs/"
-    click DIAG "./diagrams/README.md" "Open diagrams/"
-    click DOCS "./docs/README.md" "Open docs/"
-    click ADRS "./docs/adrs/README.md" "Open docs/adrs/"
-    click RUNB "./docs/runbooks/README.md" "Open docs/runbooks/"
-    click IAC "./iac/README.md" "Open iac/"
-    click ANS "./iac/ansible/roles/README.md" "Open iac/ansible/roles/"
-    click TF "./iac/terraform/README.md" "Open iac/terraform/"
-```
+| Directory | Purpose | Jump In |
+| :--- | :--- | :--- |
+| **`ai-agents/`** | Local LLM agent prompts, tools & cross-VLAN workflows | [Open Folder](./ai-agents/) |
+| **`configs/`** | Switch, firewall & service baseline definitions | [Open Folder](./configs/) |
+| **`diagrams/`** | Visual topology exports & diagrams | [Open Folder](./diagrams/) |
+| **`docs/adrs/`** | Architecture decisions & rationale | [Open Folder](./docs/adrs/) |
+| **`docs/runbooks/`** | Deployment, validation & recovery guides | [Open Folder](./docs/runbooks/) |
+| **`iac/ansible/roles/`** | Host configuration & hardening roles | [Open Folder](./IaC/ansible/roles/) |
+| **`iac/terraform/`** | Guest & lab infrastructure modules | [Open Folder](./IaC/terraform/) |
+| **`operations/`** | Sandbox builds, red/blue drills & active tool runs | [Open Folder](./operations/) |
 
 ## 🛠️ Core Operational Sectors
 
@@ -146,9 +116,13 @@ flowchart TB
     class AI endp
     class NAS stor
 ```
+## Hardware & Node Inventory
 
-
-
+* **SecOps & pfSense Host (SFF PC — 1 TB Local NVMe):** Serves as the primary edge router and network gateway running pfSense. Manages all 5 inter-VLAN routing interfaces, Unbound DNS, and a Proxmox virtual switch trunk bridge. Also hosts the core SecOps monitoring stack (Security Onion, Splunk) on VLAN 40 and management services on VLAN 10.
+* **Physical Network Switch (TP-Link TL-SG108E — 8-Port Smart Switch):** Acts as the central 802.1Q hardware switching layer. Port 1 receives the tagged VLAN trunk from the pfSense host, while Ports 2–8 deliver targeted tagged/untagged traffic and PVIDs to the Proxmox cluster nodes, Unraid NAS, AI Workstation, and dedicated management drops.
+* **3-Node Proxmox VE Cluster (3x Laptops — 500 GB Local NVMe Each):** A high-availability compute fleet configured for practicing enterprise integration, cluster orchestration, and identity management. Hosts the VLAN 30 environment (FreeIPA / Active Directory) alongside centralized management via Proxmox Datacenter Manager.
+* **AI Workstation (AMD Ryzen 9 9950X3D / NVIDIA RTX 4090 / 128 GB DDR5):** Bare-metal desktop host on VLAN 50 running local LLM runtimes (vLLM / Ollama). Operates autonomous, least-privilege security agents that execute cross-VLAN tasks: parsing log shares on VLAN 20, auditing IAM policies on VLAN 30, analyzing SIEM telemetry on VLAN 40, and generating IaC playbooks on VLAN 10.
+* **Unraid NAS Host (1 TB SSD Cache Pool):** Centralized storage node residing on VLAN 20. Provides high-throughput NFS/SMB shares for Proxmox cluster VM storage, automated backup targets, and persistent log archives consumed by local AI agents and SecOps tooling.
 ## Local Agentic AI & Autonomous Security Operations
  (Implementation is pending general infrastructure completion)
 
