@@ -155,6 +155,9 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 - ⬜
 -->
 ## Implementation & Milestone Checklist
+This is a brief checklist for the key milestone that need to be reach for the infrastructure to be at a good point where it can be considered "operational". Although half of the fun for me is building the infrastructure and getting all of these moving parts to communicate with each other in a secure and organized fashion, the point of this project is to also get hands on operational experience using different tools.
+
+To get a more in depth understanding of where I'm at on the project and what I'm working on, check out the [milestones](./milestones/) directory.
 
 ### 1. [Network Fabric & Edge (VLANs 10–50)](./milestones/01-network-fabric-and-edge/)
 - ⬜ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
@@ -166,13 +169,13 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 - ⬜ Bring up the 3-node Proxmox VE cluster (500 GB NVMe each) and Proxmox Datacenter Manager (confirm cluster quorum, storage pools, and centralized PDM fleet visibility)
 
 ### 3. [IaC & Git Control Plane (VLAN 10)](./milestones/03-iac-and-git-control-plane/)
-- ⬜ Initialize Git repository structure with ADRs, topology docs, and IaC directories (sanitize secrets/IPs and establish branch/commit conventions for lab changes)
+- ⬜ Initialize internal Git repository structure for IaC development (sanitize secrets/IPs and establish branch/commit conventions for lab changes)
 - ⬜ Configure Terraform providers and base VM/template modules on VLAN 10 (test repeatable provisioning and teardown of lab guests)
 - ⬜ Build Ansible inventories and baseline hardening/service playbooks on VLAN 10 (automate OS bootstrapping, SSH/auth baselines, and log forwarder setup)
 
-### 4. [Enterprise IAM & SecOps (VLANs 30 & 40)](./milestones/04-enterprise-iam-and-secops/)
-- ⬜ Deploy Enterprise IAM lab (FreeIPA / Active Directory) on VLAN 30 (validate LDAP/Kerberos authentication, DNS integration, and domain test clients)
-- ⬜ Deploy Security Onion and Splunk on VLAN 40 and verify telemetry ingestion (confirm IDS/PCAP capture, forwarder log shipping, and baseline dashboards)
+### 4. [Enterprise IAM & SecOps (VLANs 40 & 30)](./milestones/04-enterprise-iam-and-secops/)
+- ⬜ Deploy Enterprise IAM lab (FreeIPA / Active Directory) on VLAN 40 (validate LDAP/Kerberos authentication, DNS integration, and domain test clients)
+- ⬜ Deploy Security Onion and Splunk on VLAN 30 and verify telemetry ingestion (confirm IDS/PCAP capture, forwarder log shipping, and baseline dashboards)
 
 ### 5. [Local Agentic AI (VLAN 50)](./milestones/05-local-agentic-ai/)
 - ⬜ Provision local LLM runtime (Ollama / vLLM) on VLAN 50 workstation (verify GPU acceleration on RTX 4090 with Ryzen 9 9950X3D and 128 GB DDR5)
