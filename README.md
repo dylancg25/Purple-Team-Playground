@@ -34,8 +34,8 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | :--- | :--- | :--- | :--- |
 | **VLAN 10** | **Management & IaC** | Out-of-band/admin access, cluster oversight, and Infrastructure as Code orchestration. | Proxmox VE UI/API, Proxmox Datacenter Manager, Terraform, Ansible, Git workflows, pfSense gateways |
 | **VLAN 20** | **Storage** | Centralized network storage, VM images/backups, and shared lab data over a dedicated storage path. | Unraid NAS |
-| **VLAN 30** | **Enterprise IAM Labs** | Isolated directory, authentication, and domain policy lab environment on the 3-node Proxmox cluster. | FreeIPA / Active Directory (AD) and test/domain VMs |
-| **VLAN 40** | **SecOps & Monitoring** | Security telemetry ingestion, packet/log analysis, intrusion detection, and threat hunting. | Security Onion, Splunk |
+| **VLAN 30** | **SecOps & Monitoring** | Security telemetry ingestion, packet/log analysis, intrusion detection, and threat hunting. | Security Onion, Splunk |
+| **VLAN 40** | **Enterprise IAM Labs** | Isolated directory, authentication, and domain policy lab environment on the 3-node Proxmox cluster. | FreeIPA / Active Directory (AD) and test/domain VMs |
 | **VLAN 50** | **AI Workstation** | Local LLM hosting and autonomous security agent execution (penetration testing, security engineering, analyst workflows). | Local Agentic AI Workstation / Engine |
 
 ### Key Tools and Services
@@ -47,9 +47,9 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=flat-square&logo=terraform&logoColor=white) **Terraform** | Declarative Infrastructure as Code (IaC) tool managing automated VM lifecycle provisioning and lab infrastructure from the management/IaC zone. | **VLAN 10** (Management / IaC) |
 | ![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white) **Ansible** | Agentless configuration management engine automating host configuration, package setup, and repeatable lab orchestration from the management/IaC zone. | **VLAN 10** (Management / IaC) |
 | ![Unraid](https://img.shields.io/badge/Unraid-FF8C2F?style=flat-square&logo=linux&logoColor=white) **Unraid** | Centralized network-attached storage (NAS) hosting shared lab storage, VM/backup targets, and cached storage pools over the dedicated storage VLAN. | **VLAN 20** (Storage) |
-| ![FreeIPA](https://img.shields.io/badge/FreeIPA_/_Active_Directory-FF6600?style=flat-square&logo=redhat&logoColor=white) **FreeIPA / Active Directory** | Enterprise directory and identity services managing centralized authentication, Kerberos/LDAP policies, and domain testing on the 3-node cluster. | **VLAN 30** (Enterprise IAM Labs) |
-| ![Security Onion](https://img.shields.io/badge/Security_Onion-1E88E5?style=flat-square&logo=linux&logoColor=white) **Security Onion** | Security monitoring suite delivering network security monitoring, full packet capture, intrusion detection, and threat-hunting workflows. | **VLAN 40** (SecOps & Monitoring) |
-| ![Splunk](https://img.shields.io/badge/Splunk-000000?style=flat-square&logo=splunk&logoColor=white) **Splunk** | SIEM engine ingesting, indexing, and searching security logs, telemetry, and system events for log analysis and incident response. | **VLAN 40** (SecOps & Monitoring) |
+| ![Security Onion](https://img.shields.io/badge/Security_Onion-1E88E5?style=flat-square&logo=linux&logoColor=white) **Security Onion** | Security monitoring suite delivering network security monitoring, full packet capture, intrusion detection, and threat-hunting workflows. | **VLAN 30** (SecOps & Monitoring) |
+| ![Splunk](https://img.shields.io/badge/Splunk-000000?style=flat-square&logo=splunk&logoColor=white) **Splunk** | SIEM engine ingesting, indexing, and searching security logs, telemetry, and system events for log analysis and incident response. | **VLAN 30** (SecOps & Monitoring) |
+| ![FreeIPA](https://img.shields.io/badge/FreeIPA_/_Active_Directory-FF6600?style=flat-square&logo=redhat&logoColor=white) **FreeIPA / Active Directory** | Enterprise directory and identity services managing centralized authentication, Kerberos/LDAP policies, and domain testing on the 3-node cluster. | **VLAN 40** (Enterprise IAM Labs) |
 | ![Ollama](https://img.shields.io/badge/Local_Agentic_AI-000000?style=flat-square&logo=ollama&logoColor=white) **Local Agentic AI** | On-premise LLMs and autonomous agents running on the AI Workstation for penetration testing, security engineering, and security analyst workflows. | **VLAN 50** (AI Workstation) |
 
 ### Basic Network and Infrastructure Diagram
@@ -61,7 +61,7 @@ flowchart TB
     subgraph SECOPS_HOST["SecOps & pfSense Host (1TB NVMe)"]
         PF{{"pfSense Firewall / Router<br/>VLANs 10, 20, 30, 40, 50"}}
         VSW["Proxmox Virtual Switch<br/>VLAN-Aware Bridge"]
-        SECOPS_SVC["Security Onion, Splunk & PDM<br/>VLAN 40 SecOps / VLAN 10 Mgmt"]
+        SECOPS_SVC["Security Onion, Splunk & PDM<br/>VLAN 30 SecOps / VLAN 10 Mgmt"]
     end
 
     subgraph SW_HOST["TP-Link TL-SG108E Switch"]
@@ -72,7 +72,7 @@ flowchart TB
         N1(["Node 1"])
         N2(["Node 2"])
         N3(["Node 3"])
-        IAM["Enterprise IAM Labs (FreeIPA / AD)<br/>VLAN 30"]
+        IAM["Enterprise IAM Labs (FreeIPA / AD)<br/>VLAN 40"]
     end
 
     subgraph AI_HOST["AI Workstation (Ryzen 9 9950X3D, RTX 4090, 128GB DDR5)"]
@@ -85,12 +85,12 @@ flowchart TB
 
     WAN <-->|"WAN Uplink"| PF
     PF <-->|"Virtual Bridge"| VSW
-    VSW <-->|"VLANs 40 & 10"| SECOPS_SVC
+    VSW <-->|"VLANs 30 & 10"| SECOPS_SVC
     VSW <-->|"802.1Q Trunk (Port 1)"| TPLINK
 
-    TPLINK <-->|"Port 2 (VLAN 10/30)"| N1
-    TPLINK <-->|"Port 3 (VLAN 10/30)"| N2
-    TPLINK <-->|"Port 4 (VLAN 10/30)"| N3
+    TPLINK <-->|"Port 2 (VLAN 10/40)"| N1
+    TPLINK <-->|"Port 3 (VLAN 10/40)"| N2
+    TPLINK <-->|"Port 4 (VLAN 10/40)"| N3
     TPLINK <-->|"Port 6 (VLAN 50)"| AI
     TPLINK <-->|"Port 5 (VLAN 20)"| NAS
 
@@ -122,13 +122,13 @@ flowchart TB
 * **Physical Network Switch (TP-Link TL-SG108E — 8-Port Smart Switch):** Acts as the central 802.1Q hardware switching layer. Port 1 receives the tagged VLAN trunk from the pfSense host, while Ports 2–8 deliver targeted tagged/untagged traffic and PVIDs to the Proxmox cluster nodes, Unraid NAS, AI Workstation, and dedicated management drops.
 * **3-Node Proxmox VE Cluster (3x Laptops — 500 GB Local NVMe Each):** A high-availability compute fleet configured for practicing enterprise integration, cluster orchestration, and identity management. Hosts the VLAN 30 environment (FreeIPA / Active Directory) alongside centralized management via Proxmox Datacenter Manager.
 * **AI Workstation (AMD Ryzen 9 9950X3D / NVIDIA RTX 4090 / 128 GB DDR5):** Bare-metal desktop host on VLAN 50 running local LLM runtimes (vLLM / Ollama). Operates autonomous, least-privilege security agents that execute cross-VLAN tasks: parsing log shares on VLAN 20, auditing IAM policies on VLAN 30, analyzing SIEM telemetry on VLAN 40, and generating IaC playbooks on VLAN 10.
-* **Unraid NAS Host (1 TB SSD Cache Pool):** Centralized storage node residing on VLAN 20. Provides high-throughput NFS/SMB shares for Proxmox cluster VM storage, automated backup targets, and persistent log archives consumed by local AI agents and SecOps tooling.
+* **Unraid NAS Host (512 GB SSD Cache Pool (2 sata SSDs in raid 1)):** Centralized storage node residing on VLAN 20. Provides high-throughput NFS/SMB shares for Proxmox cluster VM storage, automated backup targets, and persistent log archives consumed by local AI agents and SecOps tooling.
 ## Local Agentic AI & Autonomous Security Operations
  (Implementation is pending general infrastructure completion)
 
-To maintain strict data privacy, zero external API latency, and complete off-grid autonomy, the lab leverages local LLM models and specialized agentic frameworks hosted on the high-performance AI Workstation (**VLAN 50**). Powered by an **AMD Ryzen 9 9950X3D CPU**, an **NVIDIA RTX 4090 GPU (24GB VRAM)**, and **128 GB of DDR5 RAM**, this bare-metal engine runs local open-weight model serving (via Ollama / vLLM) for real-time inference and agent execution.
+To maintain strict data privacy, zero external API latency, and complete off-grid autonomy, the lab leverages local LLM models and specialized agentic frameworks hosted on my local workstation (**VLAN 50**). My setup for my local llm work is powered by an **AMD Ryzen 9 9950X3D CPU**, **NVIDIA RTX 4090 GPU (24GB VRAM)**, and **128 GB of DDR5 RAM**.
 
-Operating under least-privilege pfSense firewall rules, these autonomous agents interact with lab infrastructure across **VLAN 10** (IaC/Management control planes), **VLAN 30** (Enterprise IAM & domain targets), and **VLAN 40** (SecOps/Monitoring telemetry)—as well as **VLAN 20** (Storage) for automated log parsing on shared Unraid network stores—to execute domain-specific security workflows. Access to specific VLANs is determined and configured based of off the agents intended role/responsibility.
+Operating under least-privilege pfSense firewall rules, these autonomous agents interact with lab infrastructure across **VLAN 10** (IaC/Management control planes), **VLAN 40** (Enterprise IAM & domain targets), and **VLAN 30** (SecOps/Monitoring telemetry)—as well as **VLAN 20** (Storage) for automated log parsing on shared Unraid network stores to execute domain-specific security workflows. Access to specific VLANs is determined and configured based of off each agents intended role/responsibility.
 
 ---
 
@@ -137,7 +137,7 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 #### 🔴 Penetration Testing & Red Teaming Agents
 * **Automated Reconnaissance & Attack Surface Mapping:** Coordinates network sweeps, enumerates target service banners, and maps entry points across lab VLANs without requiring manual command syntax construction.
 * **Exploit Payload Crafting & Verification:** Generates customized proof-of-concept (PoC) scripts and payload variants tailored to detected vulnerabilities inside isolated lab targets.
-* **Post-Exploitation & Privilege Escalation Analysis:** Parses local configuration dumps, system logs, and directory structures across VLAN 30 to highlight potential escalation paths and misconfigured permissions.
+* **Post-Exploitation & Privilege Escalation Analysis:** Parses local configuration dumps, system logs, and directory structures across VLAN 40 to highlight potential escalation paths and misconfigured permissions.
 
 #### 🛡️ Security Engineering & Infrastructure Agents
 * **Automated Hardening & Playbook Generation:** Converts security baseline audit findings into ready-to-test Ansible playbooks and Terraform updates for rapid deployment across Proxmox nodes on VLAN 10.
@@ -145,7 +145,7 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 * **Detection Rule Engineering:** Synthesizes threat intelligence and vulnerability details into actionable Sigma, Snort, and YARA rules for immediate ingestion by monitoring sensors.
 
 #### 🔵 Security Analyst & Threat Hunting Agents
-* **SIEM Alert Triage & Context Aggregation:** Ingests raw security telemetry from Splunk and Security Onion on VLAN 40 to synthesize high-confidence incident summaries and reconstruct attack timelines.
+* **SIEM Alert Triage & Context Aggregation:** Ingests raw security telemetry from Splunk and Security Onion on VLAN 30 to synthesize high-confidence incident summaries and reconstruct attack timelines.
 * **PCAP & Traffic Anomaly Parsing:** Analyzes full packet captures to detect hidden command-and-control (C2) beaconing patterns, unauthorized DNS tunneling, or unexpected protocol deviations.
 * **Automated Network Share & Log Store Auditing:** Queries network storage shares on VLAN 20 (Unraid NAS) to extract, structure, and parse archived log stores for long-term threat-hunting correlations.
 * **Automated Incident Response (IR) Playbooks:** Generates step-by-step mitigation workflows, containment instructions, and remediation checklists tailored to specific detection alerts.
@@ -156,24 +156,24 @@ Operating under least-privilege pfSense firewall rules, these autonomous agents 
 -->
 ## Implementation & Milestone Checklist
 
-### 1. Network Fabric & Edge (VLANs 10–50)
+### 1. [Network Fabric & Edge (VLANs 10–50)](./milestones/01-network-fabric-and-edge/)
 - ⬜ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
 - ⬜ Deploy and baseline pfSense routing, DNS, and inter-VLAN firewall rules (set gateways for VLANs 10–50, isolate WAN uplink, and create break-glass admin access)
 - ⬜ Verify SecOps/pfSense Proxmox host networking and 1 TB NVMe storage layout (confirm dual-NIC separation and VLAN routing into the LAN interface)
 
-### 2. Storage & Hypervisor Fleet
+### 2. [Storage & Hypervisor Fleet](./milestones/02-storage-and-hypervisor-fleet/)
 - ⬜ Stand up Unraid NAS on VLAN 20 with shares for VMs, backups, and log archives (verify cache pool health and NFS/SMB exports for lab nodes and log parsing)
 - ⬜ Bring up the 3-node Proxmox VE cluster (500 GB NVMe each) and Proxmox Datacenter Manager (confirm cluster quorum, storage pools, and centralized PDM fleet visibility)
 
-### 3. IaC & Git Control Plane (VLAN 10)
+### 3. [IaC & Git Control Plane (VLAN 10)](./milestones/03-iac-and-git-control-plane/)
 - ⬜ Initialize Git repository structure with ADRs, topology docs, and IaC directories (sanitize secrets/IPs and establish branch/commit conventions for lab changes)
 - ⬜ Configure Terraform providers and base VM/template modules on VLAN 10 (test repeatable provisioning and teardown of lab guests)
 - ⬜ Build Ansible inventories and baseline hardening/service playbooks on VLAN 10 (automate OS bootstrapping, SSH/auth baselines, and log forwarder setup)
 
-### 4. Enterprise IAM & SecOps (VLANs 30 & 40)
+### 4. [Enterprise IAM & SecOps (VLANs 30 & 40)](./milestones/04-enterprise-iam-and-secops/)
 - ⬜ Deploy Enterprise IAM lab (FreeIPA / Active Directory) on VLAN 30 (validate LDAP/Kerberos authentication, DNS integration, and domain test clients)
 - ⬜ Deploy Security Onion and Splunk on VLAN 40 and verify telemetry ingestion (confirm IDS/PCAP capture, forwarder log shipping, and baseline dashboards)
 
-### 5. Local Agentic AI (VLAN 50)
+### 5. [Local Agentic AI (VLAN 50)](./milestones/05-local-agentic-ai/)
 - ⬜ Provision local LLM runtime (Ollama / vLLM) on VLAN 50 workstation (verify GPU acceleration on RTX 4090 with Ryzen 9 9950X3D and 128 GB DDR5)
 - ⬜ Connect read-only and scoped security agents to VLANs 10, 20, 30, and 40 (enforce least-privilege pfSense rules for SIEM triage, log share parsing, and IaC/policy drafting)

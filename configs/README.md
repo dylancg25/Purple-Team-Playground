@@ -4,7 +4,7 @@
 
 | VLAN ID | Zone Name | Subnet | Primary Role & Access Scope |
 | :---: | :--- | :--- | :--- |
-| **10** | **Management & IaC** | `192.168.10.0/24` | Proxmox management interfaces, Proxmox Datacenter Manager, Git repos, Terraform, and Ansible control nodes. |
+| **10** (1 until infrastructure baseline is set-up) | **Management & IaC** | `192.168.10.0/24` | Proxmox management interfaces, Proxmox Datacenter Manager, Git repos, Terraform, and Ansible control nodes. |
 | **20** | **Storage & Logs** | `192.168.20.0/24` | Unraid NAS (1 TB SSD cache pool), Proxmox VM storage shares (NFS/SMB), and log archives parsed by AI agents and SecOps. |
 | **30** | **Enterprise IAM** | `192.168.30.0/24` | FreeIPA / Active Directory identity services, Kerberos/LDAP authentication, and domain policy auditing. |
 | **40** | **SecOps & Monitoring** | `192.168.40.0/24` | Security Onion, Splunk SIEM, packet capture/IDS telemetry, and cross-VLAN SIEM analysis. |
@@ -22,6 +22,53 @@
 | **6** | Cluster Node 3 | `1` | **Untagged** | **Tagged** | — | **Tagged** | — |
 | **7** | AI / MGMT Workstation | `1` | **Untagged** | — | — | — | **Tagged** |
 | **8** | Uplink to Netgear Switch (General Home Subnet) | `1` | **Untagged** | — | — | — | — |
+
+## pfSense Configuration
+
+### Baseline / Management (`LAN` -> `VLAN 10`) Firewall Rules
+
+| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Pass | TCP/UDP | `MGMT_Workstation` | `This Firewall` | `443`, `22` | Admin access to pfSense UI and SSH |
+| **2** | Pass | TCP | `MGMT_Workstation` | `SecOps_Hosts` | `443`, `8000`, `8089`, `9200`, `22` | Analytics UI, SIEM API/search, and SSH triage |
+| **3** | Pass | TCP | `MGMT_Workstation` | `Unraid_VLAN20` | `443`, `80`, `22` | Unraid web UI and management |
+| **4** | Pass | TCP/UDP | `MGMT_Workstation` | `IAM_VLAN40` | `443`, `22`, `389`, `636`, `88` | Admin access to IAM/cluster hosts |
+| **5** | Pass | TCP | `MGMT_Workstation` | `AI_VLAN50` | `22`, `11434`, `8000` | Manage local AI runtime/APIs if routed |
+| **6** | Pass | Any | `MGMT_Workstation` | `WAN net` | `*` | Outbound internet for updates and packages |
+| **7** | Block | Any | `LAN net` | `RFC1918_Private` | `*` | Block unexpected lateral movement across private subnets |
+
+### Storage (`VLAN 20`) Firewall Rules
+
+| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Pass | TCP | `AI_VLAN50` | `Unraid_VLAN20` | `445`, `2049` | Scoped network share access for log parsing if routed |
+| **2** | Block | Any | `VLAN20 net` | `RFC1918_Private` | `*` | Prevent storage hosts from initiating lateral connections |
+
+### SecOps (`VLAN 30`) Firewall Rules
+
+| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Pass | TCP/UDP | `VLAN30 net` | `192.168.30.1` | `53` | Local DNS resolution via pfSense VLAN 30 gateway |
+| **2** | Pass | TCP/UDP | `IAM_VLAN40` | `SecOps_Hosts` | `514`, `1514`, `1515`, `9997`, `8088` | Log shipping and agent telemetry ingestion |
+| **3** | Block | Any | `VLAN30 net` | `RFC1918_Private` | `*` | Block SecOps hosts from initiating access to other subnets |
+
+### IAM & Cluster Workloads (`VLAN 40`) Firewall Rules
+
+| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Pass | TCP/UDP | `VLAN40 net` | `192.168.40.1` | `53` | DNS resolution via pfSense VLAN 40 gateway |
+| **2** | Pass | TCP | `VLAN40 net` | `SecOps_Hosts` | `514`, `1514`, `9997`, `8088` | Forward host and auth telemetry to SecOps |
+| **3** | Pass | TCP | `VLAN40 net` | `Unraid_VLAN20` | `2049`, `445` | Optional routed share access when L2 mount is not used |
+| **4** | Block | Any | `VLAN40 net` | `RFC1918_Private` | `*` | Block lateral movement into management or AI subnets |
+
+### Local AI (`VLAN 50`) Firewall Rules
+
+| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Pass | TCP/UDP | `VLAN50 net` | `192.168.50.1` | `53` | DNS resolution via pfSense VLAN 50 gateway |
+| **2** | Pass | TCP | `VLAN50 net` | `SecOps_Hosts` | `8000`, `8089`, `9200` | Query SIEM/analytics APIs for security triage |
+| **3** | Pass | TCP | `VLAN50 net` | `Unraid_VLAN20` | `445`, `2049` | Read/parse archived logs on Unraid shares |
+| **4** | Block | Any | `VLAN50 net` | `RFC1918_Private` | `*` | Prevent AI workloads from scanning or reaching other subnets |
 
 ## Contents
 
