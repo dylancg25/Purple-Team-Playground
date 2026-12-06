@@ -162,7 +162,7 @@ This is a brief checklist for the key milestone that need to be reach for the in
 To get a more in depth understanding of where I'm at on the project and what I'm working on, check out the [milestones](./milestones/) directory.
 
 ### 1. [Network Fabric & Edge (VLANs 10–50)](./milestones/01-network-fabric-and-edge/)
-- ⬜ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
+- ✅ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
 - ⬜ Deploy and baseline pfSense routing, DNS, and inter-VLAN firewall rules (set gateways for VLANs 10–50, isolate WAN uplink, and create break-glass admin access)
 - ⬜ Verify SecOps/pfSense Proxmox host networking and 1 TB NVMe storage layout (confirm dual-NIC separation and VLAN routing into the LAN interface)
 

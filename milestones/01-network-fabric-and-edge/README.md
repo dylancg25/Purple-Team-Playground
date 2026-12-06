@@ -16,10 +16,11 @@
 ### Overall Configuration & Proof
 - **Configuration:** Define 802.1Q VLAN memberships and port PVIDs across switch ports so trunk links carry tagged VLANs cleanly and access ports match expected host subnets.
 - **How to Prove Functionality:** Inspect the switch's 802.1Q VLAN table and PVID settings, confirm active link states, and verify port counters increment without drop/error spikes during test traffic.
-<!--- **Evidence:**
-  - ![802.1Q VLAN & PVID Table](./screenshots/switch-8021q-pvid.png)
-  - [Switch VLAN & PVID Export](./artifacts/switch-vlan-pvid-config.txt)
--->
+- **Evidence:**
+  - ![802.1Q VLAN Table](./screenshots/tp-link_switch_vlan_mapping.png)
+  - ![802.1Q PVID Table](./screenshots/tp-link_switch_PVID_mapping.PNG)
+  - ![Traffic Statistics](./screenshots/tp-link_traffic_stats.PNG) With only 2 bad "RxBadPkt" and no "TxBadPkt" there is an acceptable margin of error.
+
 ---
 
 ## #2: Deploy and Baseline pfSense Routing, DNS, and Inter-VLAN Firewall Rules
