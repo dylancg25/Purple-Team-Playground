@@ -1,7 +1,7 @@
 # 2. Storage & Hypervisor Fleet
 
 - **Checklist Items:** #4, #5
-- **Last Updated:** 2026-12-04
+- **Last Updated:** 12-04-2026
 - **Asset Folder:** `./artifacts/` and `./screenshots/`
 
 ---

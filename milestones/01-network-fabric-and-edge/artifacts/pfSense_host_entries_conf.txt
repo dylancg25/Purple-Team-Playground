@@ -1,0 +1,28 @@
+local-zone home.arpa. transparent
+local-data-ptr 127.0.0.1 localhost.home.arpa
+local-data localhost. A 127.0.0.1
+local-data localhost.home.arpa. A 127.0.0.1
+local-data-ptr 1 localhost.home.arpa
+local-data localhost. AAAA 1
+local-data localhost.home.arpa. AAAA 1
+local-data-ptr 192.168.10.1 pfSense.home.arpa
+local-data pfSense.home.arpa. A 192.168.10.1
+local-data-ptr 192.168.50.100 ai-workstation.lab.local
+local-data ai-workstation.lab.local. A 192.168.50.100
+local-data fw.lab.local. A 192.168.10.1
+local-data-ptr 192.168.40.30 iam.lab.local
+local-data iam.lab.local. A 192.168.40.30
+local-data-ptr 192.168.10.15 pdm.lab.local
+local-data pdm.lab.local. A 192.168.10.15
+local-data-ptr 192.168.10.11 pve-01.lab.local
+local-data pve-01.lab.local. A 192.168.10.11
+local-data-ptr 192.168.10.12 pve-02.lab.local
+local-data pve-02.lab.local. A 192.168.10.12
+local-data-ptr 192.168.10.13 pve-03.lab.local
+local-data pve-03.lab.local. A 192.168.10.13
+local-data-ptr 192.168.30.2 seonion.lab.local
+local-data seonion.lab.local. A 192.168.30.2
+local-data-ptr 192.168.30.3 splunk.lab.local
+local-data splunk.lab.local. A 192.168.30.3
+local-data-ptr 192.168.20.2 unraid.lab.local
+local-data unraid.lab.local. A 192.168.20.2

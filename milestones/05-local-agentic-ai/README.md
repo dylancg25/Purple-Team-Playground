@@ -1,7 +1,7 @@
 # 5. Local Agentic AI (VLAN 50)
 
 - **Checklist Items:** #11, #12
-- **Last Updated:** 2026-12-04
+- **Last Updated:** 12-04-2026
 - **Asset Folder:** `./artifacts/` and `./screenshots/`
 
 ---

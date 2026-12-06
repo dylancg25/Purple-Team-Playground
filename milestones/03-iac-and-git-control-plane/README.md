@@ -3,7 +3,7 @@
 > **Note:** VLAN 10 is **not configured yet**. `192.168.10.x/24` is currently running over **VLAN 1 (untagged)** until VLAN 10 is cut over cleanly. Git in this section is used internally for developing IaC rather than serving as the documentation publishing pipeline for GitHub.
 
 - **Checklist Items:** #6, #7, #8
-- **Last Updated:** 2026-12-04
+- **Last Updated:** 12-04-2026
 - **Asset Folder:** `./artifacts/` and `./screenshots/`
 
 ---

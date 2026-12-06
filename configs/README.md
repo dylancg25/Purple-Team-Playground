@@ -43,7 +43,7 @@
 
 | Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP/UDP | `MGMT_Workstation` | `This Firewall` | `443`, `22` | Admin access to pfSense UI and SSH |
+| **1** | Pass | TCP/UDP | `MGMT_Workstation` | `192.168.10.l` | `443`, `22` | Admin access to pfSense UI and SSH |
 | **2** | Pass | TCP | `MGMT_Workstation` | `SecOps_Hosts` | `443`, `8000`, `8089`, `9200`, `22` | Analytics UI, SIEM API/search, and SSH triage |
 | **3** | Pass | TCP | `MGMT_Workstation` | `Unraid_VLAN20` | `443`, `80`, `22` | Unraid web UI and management |
 | **4** | Pass | TCP/UDP | `MGMT_Workstation` | `IAM_VLAN40` | `443`, `22`, `389`, `636`, `88` | Admin access to IAM/cluster hosts |

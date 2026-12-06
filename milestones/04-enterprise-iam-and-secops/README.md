@@ -1,7 +1,7 @@
 # 4. Enterprise IAM & SecOps (VLANs 30 & 40)
 
 - **Checklist Items:** #9, #10
-- **Last Updated:** 2026-12-04
+- **Last Updated:** 12-04-2026
 - **Asset Folder:** `./artifacts/` and `./screenshots/`
 
 ---
