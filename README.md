@@ -14,7 +14,9 @@ I made a note of the plan to use local AI for agentic purposes in my lab, but I 
 | **`docs/runbooks/`** | Deployment, validation & recovery guides | [Open Folder](./docs/runbooks/) |
 | **`iac/ansible/roles/`** | Host configuration & hardening roles | [Open Folder](./IaC/ansible/roles/) |
 | **`iac/terraform/`** | Guest & lab infrastructure modules | [Open Folder](./IaC/terraform/) |
-| **`operations/`** | Sandbox builds, red/blue drills & active tool runs | [Open Folder](./operations/) |
+|**`milestones/`**| Tracks my phased lab progression (This is where I talk about a lot of the setup for the lab) | [Open Folder](./milestones/)|
+| **`operations/`** | Sandbox builds, red/blue drills & active tool runs (This is where a lot of the meat and potatoes of actual lab-use will be) | [Open Folder](./operations/) |
+
 
 ## 🛠️ Core Operational Sectors
 

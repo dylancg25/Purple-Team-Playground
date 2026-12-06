@@ -23,7 +23,18 @@
 | **7** | AI / MGMT Workstation | `1` | **Untagged** | — | — | — | **Tagged** |
 | **8** | Uplink to Netgear Switch (General Home Subnet) | `1` | **Untagged** | — | — | — | — |
 
-## pfSense Configuration
+## pfSense Firewall
+
+## Recommended pfSense Aliases First
+
+Create host or network aliases under **Firewall > Aliases** so rules stay readable as IPs change:
+
+* **`MGMT_Workstation`** — Workstation IP on your management/baseline network (`192.168.10.x` over VLAN 1 untagged while VLAN 10 is pending cutover)
+* **`Unraid_VLAN20`** — `192.168.20.2` (or `192.168.20.0/24`)
+* **`SecOps_Hosts`** — `192.168.30.2` (Security Onion), `192.168.30.3` (Splunk)
+* **`IAM_VLAN40`** — `192.168.40.0/24` (FreeIPA / AD / VLAN 40 VMs)
+* **`AI_VLAN50`** — `192.168.50.0/24` (workstation/AI subnet)
+* **`Unwanted_Privates`** — `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `10.0.0.0/24`
 
 ### Baseline / Management (`LAN` -> `VLAN 10`) Firewall Rules
 
