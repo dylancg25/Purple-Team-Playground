@@ -1,5 +1,10 @@
 # Configurations
 
+## Contents
+
+* **Switch & VLAN Mappings:** 802.1Q VLAN (`10 (temporarily 1)`, `20`, `30`, `40`, `50`) and PVID assignments for the TP-Link TL-SG108E smart switch.
+* **Service & Firewall Baselines:** Reference settings for pfSense routing/firewall rules, DNS, storage exports, and monitoring components.
+
 ### VLAN Topology & Subnet Schema
 
 | VLAN ID | Zone Name | Subnet | Primary Role & Access Scope |
@@ -26,8 +31,6 @@
 ## pfSense Firewall
 
 ## Recommended pfSense Aliases First
-
-Create host or network aliases under **Firewall > Aliases** so rules stay readable as IPs change:
 
 * **`MGMT_Workstation`** — Workstation IP on your management/baseline network (`192.168.10.x` over VLAN 1 untagged while VLAN 10 is pending cutover)
 * **`Unraid_VLAN20`** — `192.168.20.2` (or `192.168.20.0/24`)
@@ -81,12 +84,18 @@ Create host or network aliases under **Firewall > Aliases** so rules stay readab
 | **3** | Pass | TCP | `VLAN50 net` | `Unraid_VLAN20` | `445`, `2049` | Read/parse archived logs on Unraid shares |
 | **4** | Block | Any | `VLAN50 net` | `RFC1918_Private` | `*` | Prevent AI workloads from scanning or reaching other subnets |
 
-## Contents
+## pfSense DNS Host Overrides (`lab.local`)
 
-* **Switch & VLAN Mappings:** 802.1Q VLAN (`10 (temporarily 1)`, `20`, `30`, `40`, `50`) and PVID assignments for the TP-Link TL-SG108E smart switch.
-* **Service & Firewall Baselines:** Reference settings for pfSense routing/firewall rules, DNS, storage exports, and monitoring components.
-
-## Guidelines
-
-* Sanitize all secrets, keys, and environment-specific values before committing.
-* Pair non-trivial configuration changes with an ADR in `docs/adrs/` or a procedure in `docs/runbooks/`.
+| Hostname | Domain | IP Address | Zone / VLAN | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `fw` | `lab.local` | `192.168.10.1` | VLAN 1 (`192.168.10.x` baseline) | pfSense gateway & Unbound DNS |
+| `switch` | `lab.local` | `192.168.10.2` | VLAN 1 (`192.168.10.x` baseline) | Smart switch management interface |
+| `pdm` | `lab.local` | `192.168.10.15` | VLAN 1 (`192.168.10.x` baselinoe) | Proxmx Datacenter Manager |
+| `pve-01` | `lab.local` | `192.168.10.11` | VLAN 1 (`192.168.10.x` baseline) | Proxmox cluster node 1 |
+| `pve-02` | `lab.local` | `192.168.10.12` | VLAN 1 (`192.168.10.x` baseline) | Proxmox cluster node 2 |
+| `pve-03` | `lab.local` | `192.168.10.13` | VLAN 1 (`192.168.10.x` baseline) | Proxmox cluster node 3 |
+| `unraid` | `lab.local` | `192.168.20.2` | VLAN 20 (`192.168.20.x`) | Unraid NAS storage server |
+| `seconion` | `lab.local` | `192.168.30.2` | VLAN 30 (`192.168.30.x`) | Security Onion |
+| `splunk` | `lab.local` | `192.168.30.3` | VLAN 30 (`192.168.30.x`) | Splunk SIEM |
+| `iam` | `lab.local` | `192.168.40.30` | VLAN 40 (`192.168.40.x`) | Enterprise identity & directory server (FreeIPA / AD) |
+| `ai-workstation` | `lab.local` | `192.168.50.100` | VLAN 50 (`192.168.50.x`) | Local AI workstation |

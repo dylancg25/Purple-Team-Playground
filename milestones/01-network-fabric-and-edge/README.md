@@ -10,16 +10,20 @@
 
 ## #1: Configure 802.1Q VLANs (10, 20, 30, 40, 50) and Port PVIDs on Single Smart Switch
 
-- **Status:** In Progress
+- **Status:** Complete
 - **Scope:** Assign access/trunk ports for pfSense uplink, Proxmox cluster, Unraid NAS, and AI workstation.
 
 ### Overall Configuration & Proof
 - **Configuration:** Define 802.1Q VLAN memberships and port PVIDs across switch ports so trunk links carry tagged VLANs cleanly and access ports match expected host subnets.
 - **How to Prove Functionality:** Inspect the switch's 802.1Q VLAN table and PVID settings, confirm active link states, and verify port counters increment without drop/error spikes during test traffic.
 - **Evidence:**
-  - ![802.1Q VLAN Table](./screenshots/tp-link_switch_vlan_mapping.png)
-  - ![802.1Q PVID Table](./screenshots/tp-link_switch_PVID_mapping.PNG)
-  - ![Traffic Statistics](./screenshots/tp-link_traffic_stats.PNG) With only 2 bad "RxBadPkt" and no "TxBadPkt" there is an acceptable margin of error.
+  - ![802.1Q VLAN Table](./screenshots/tp-link_switch_vlan_mapping.PNG)<br>
+  Screenshot of the VLAN table for the tp-link switch.
+  - ![802.1Q PVID Table](./screenshots/tp-link_switch_PVID_mapping.PNG)<br>
+  Screenshot of the PVID table for the tp-link switch. For not PVID is set to 1 for all ports until we do the cutover for VLAN 10
+
+  - ![Traffic Statistics](./screenshots/tp-link_traffic_stats.PNG)<br>
+  With only 2 bad "RxBadPkt" and no "TxBadPkt" there is an acceptable margin of error.
 
 ---
 
