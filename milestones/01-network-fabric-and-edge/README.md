@@ -18,11 +18,11 @@
 - **How to Prove Functionality:** Inspect the switch's 802.1Q VLAN table and PVID settings, confirm active link states, and verify port counters increment without drop/error spikes during test traffic.
 - **Evidence:**
   - ![802.1Q VLAN Table](./screenshots/tp-link_switch_vlan_mapping.PNG)<br>
-  VLAN table for the tp-link switch.<br><br>
+  Figure 1.1 - VLAN table for the tp-link switch.<br><br>
   - ![802.1Q PVID Table](./screenshots/tp-link_switch_PVID_mapping.PNG)<br>
-  PVID table for the tp-link switch. For not PVID is set to 1 for all ports until we do the cutover for VLAN 10.<br><br>
+  Figure 1.2 - PVID table for the tp-link switch. For not PVID is set to 1 for all ports until we do the cutover for VLAN 10.<br><br>
   - ![Traffic Statistics](./screenshots/tp-link_traffic_stats.PNG)<br>
-  With only 2 bad "RxBadPkt" and no "TxBadPkt" there is an acceptable margin of error.
+  Figure 1.3 - With only 2 bad "RxBadPkt" and no "TxBadPkt" there is an acceptable margin of error.
 
 ---
 
@@ -39,16 +39,26 @@
   ---
   - [pfSense unbound host_entries file](./artifacts/pfSense_host_entries_conf.txt)<br><br>
   - ![pfSense dns entries](./screenshots/dns_host_entries.PNG)<br>
-  List of the host override entries on pfSense (A Records)<br><br>
+  Figure 2.1 - List of the host override entries on pfSense (A Records)<br><br>
   - ![fw resolution test](./screenshots/fw_dns_test.PNG)<br>
-  Pinging "fw.lab.local" through pfSense "Diagnostics > Ping" tool<br><br>
+  Figure 2.2 - Pinging "fw.lab.local" through pfSense "Diagnostics > Ping" tool<br><br>
   - ![pdm resolution test](./screenshots/pdm_dns_test.PNG)<br>
-  Pinging "pdm.lab.local" through pfSense "Diagnostics > Ping" tool<br><br>
+  Figure 2.3 - Pinging "pdm.lab.local" through pfSense "Diagnostics > Ping" tool<br><br>
   - ![unraid resolution test](./screenshots/unraid_dns_test.PNG)<br>
-  Pinging "unraid.lab.local" through pfSense "Diagnostics > Ping" tool
+  Figure 2.4 - Pinging "unraid.lab.local" through pfSense "Diagnostics > Ping" tool
 
   #### Firewall Rules
   ---
+  - ![Management VLAN Rules](./screenshots/Management_VLAN1-10_Firewall_Rules.PNG)<br>
+  Figure 2.5 - pfSense firewall rules for [Management VLAN](../../configs/README.md#1-baseline--management-interface-19216810x24-over-vlan-1-untagged)<br><br>
+  - ![Storage VLAN Rules](./screenshots/Storage_VLAN20_Firewall_Rules.PNG)<br>
+  Figure 2.6 - pfSense firewall rules for [Storage VLAN](../../configs/README.md#2-storage-interface-vlan-20--19216820x24)<br><br>
+  - ![SecOps VLAN Rules](./screenshots/SecOps_VLAN30_Firewall_Rules.PNG)<br>
+  Figure 2.7 - pfSense firewall rules for [SecOps VLAN](../../configs/README.md#3-secops-interface-vlan-30--19216830x24)<br><br>
+  - ![Enterprise Sandbox VLAN Rules](./screenshots/Enterprise_Sandbox_VLAN40_Firewall_Rules.PNG)<br>
+  Figure 2.8 - pfSense firewall rules for [Enterprise Sandbox](../../configs/README.md#4-enterprise-iam--sandbox-interface-vlan-40--19216840x24)<br><br>
+  - ![AI VLAN Rules](./screenshots/AI_Workstation_VLAN50_Firewall_Rules.PNG)<br>
+  Figure 2.9 - pfSense firewall rules for [AI Workstation](../../configs/README.md#5-ai-workstation-interface-vlan-50--19216850x24)<br><br>
 
 
 ---

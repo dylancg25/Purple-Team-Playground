@@ -30,59 +30,129 @@
 
 ## pfSense Firewall
 
-## Recommended pfSense Aliases First
+### pfSense Host Aliases 
 
-* **`MGMT_Workstation`** — Workstation IP on your management/baseline network (`192.168.10.x` over VLAN 1 untagged while VLAN 10 is pending cutover)
-* **`Unraid_VLAN20`** — `192.168.20.2` (or `192.168.20.0/24`)
+* **`MGMT_Workstations`** — `192.168.10.100` (Management Desktop), `192.168.10.101` (Management Laptop). `192.168.10.x` is communicating over VLAN 1 untagged while VLAN 10 is pending cutover
+* **`Unraid_VLAN20`** — `192.168.20.2`
 * **`SecOps_Hosts`** — `192.168.30.2` (Security Onion), `192.168.30.3` (Splunk)
 * **`IAM_VLAN40`** — `192.168.40.0/24` (FreeIPA / AD / VLAN 40 VMs)
 * **`AI_VLAN50`** — `192.168.50.0/24` (workstation/AI subnet)
-* **`Unwanted_Privates`** — `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `10.0.0.0/24`
+* **`RFC1918_Private`** — `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `10.0.0.0/24`
 
-### Baseline / Management (`LAN` -> `VLAN 10`) Firewall Rules
+### pfSense Port Aliases
 
-| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP/UDP | `MGMT_Workstation` | `192.168.10.l` | `443`, `22` | Admin access to pfSense UI and SSH |
-| **2** | Pass | TCP | `MGMT_Workstation` | `SecOps_Hosts` | `443`, `8000`, `8089`, `9200`, `22` | Analytics UI, SIEM API/search, and SSH triage |
-| **3** | Pass | TCP | `MGMT_Workstation` | `Unraid_VLAN20` | `443`, `80`, `22` | Unraid web UI and management |
-| **4** | Pass | TCP/UDP | `MGMT_Workstation` | `IAM_VLAN40` | `443`, `22`, `389`, `636`, `88` | Admin access to IAM/cluster hosts |
-| **5** | Pass | TCP | `MGMT_Workstation` | `AI_VLAN50` | `22`, `11434`, `8000` | Manage local AI runtime/APIs if routed |
-| **6** | Pass | Any | `MGMT_Workstation` | `WAN net` | `*` | Outbound internet for updates and packages |
-| **7** | Block | Any | `LAN net` | `RFC1918_Private` | `*` | Block unexpected lateral movement across private subnets |
+Port aliases group common TCP/UDP ports into reusable objects for cleaner firewall rules.
 
-### Storage (`VLAN 20`) Firewall Rules
+#### Management & Hypervisor Aliases
 
-| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP | `AI_VLAN50` | `Unraid_VLAN20` | `445`, `2049` | Scoped network share access for log parsing if routed |
-| **2** | Block | Any | `VLAN20 net` | `RFC1918_Private` | `*` | Prevent storage hosts from initiating lateral connections |
+* **`SecOnion_Mgmt_Ports` (TCP)**
+  * `22` (SSH): Encrypted terminal access for OS administration and troubleshooting.
+  * `443` (HTTPS): Encrypted web access to the Security Onion Console (SOC) and web interfaces.
 
-### SecOps (`VLAN 30`) Firewall Rules
+* **`Splunk_Mgmt_Ports` (TCP)**
+  * `22` (SSH): Encrypted terminal access for the Linux host running Splunk.
+  * `8000` (Splunk Web): Browser interface for searching logs, viewing dashboards, and administering Splunk.
+  * `8089` (Splunk Management / REST API): Daemon management port for REST API calls, CLI admin, and deployment server tasks.
 
-| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP/UDP | `VLAN30 net` | `192.168.30.1` | `53` | Local DNS resolution via pfSense VLAN 30 gateway |
-| **2** | Pass | TCP/UDP | `IAM_VLAN40` | `SecOps_Hosts` | `514`, `1514`, `1515`, `9997`, `8088` | Log shipping and agent telemetry ingestion |
-| **3** | Block | Any | `VLAN30 net` | `RFC1918_Private` | `*` | Block SecOps hosts from initiating access to other subnets |
+* **`Hypervisor_Mgmt_Ports` (TCP)**
+  * `22` (SSH): Terminal access to Proxmox VE nodes and Proxmox Datacenter Manager.
+  * `8006` (Proxmox VE Web UI): HTTPS administrative web console for hypervisor and VM/CT management.
 
-### IAM & Cluster Workloads (`VLAN 40`) Firewall Rules
+#### Storage, Ingestion, IAM & AI Aliases
 
-| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP/UDP | `VLAN40 net` | `192.168.40.1` | `53` | DNS resolution via pfSense VLAN 40 gateway |
-| **2** | Pass | TCP | `VLAN40 net` | `SecOps_Hosts` | `514`, `1514`, `9997`, `8088` | Forward host and auth telemetry to SecOps |
-| **3** | Pass | TCP | `VLAN40 net` | `Unraid_VLAN20` | `2049`, `445` | Optional routed share access when L2 mount is not used |
-| **4** | Block | Any | `VLAN40 net` | `RFC1918_Private` | `*` | Block lateral movement into management or AI subnets |
+* **`Storage_NAS_Ports` (TCP)**
+  * `22` (SSH): Terminal administration for the Unraid NAS.
+  * `80` (HTTP): Unencrypted Unraid web UI access (if enabled locally).
+  * `443` (HTTPS): Encrypted Unraid web UI access.
+  * `445` (SMB): File sharing for Windows/Linux clients, VM disks, and artifact/log shares.
+  * `2049` (NFS): Shared storage mounts for Linux/hypervisor hosts and log archives.
 
-### Local AI (`VLAN 50`) Firewall Rules
+* **`Log_Ingestion_Ports` (TCP)**
+  * `9997` (Splunk Universal Forwarder): Receiver port on Splunk indexing hosts for forwarder log shipping.
+  * `5514` (Syslog): Non-privileged TCP port for receiving syslog telemetry from firewalls and lab hosts.
 
-| Order | Action | Protocol | Source | Destination | Dest. Port | Purpose |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | Pass | TCP/UDP | `VLAN50 net` | `192.168.50.1` | `53` | DNS resolution via pfSense VLAN 50 gateway |
-| **2** | Pass | TCP | `VLAN50 net` | `SecOps_Hosts` | `8000`, `8089`, `9200` | Query SIEM/analytics APIs for security triage |
-| **3** | Pass | TCP | `VLAN50 net` | `Unraid_VLAN20` | `445`, `2049` | Read/parse archived logs on Unraid shares |
-| **4** | Block | Any | `VLAN50 net` | `RFC1918_Private` | `*` | Prevent AI workloads from scanning or reaching other subnets |
+* **`IAM_Directory_Ports` (TCP / UDP)**
+  * `53` (DNS): Name resolution required for directory and realm operations.
+  * `88` (Kerberos): Authentication and ticket-granting protocol.
+  * `389` (LDAP): Directory queries and authentication over LDAP.
+  * `636` (LDAPS): Encrypted LDAP queries over TLS.
+  * `464` (Kerberos Password Change): Domain account password change and administrative operations.
+
+* **`Local_LLM_API_Ports` (TCP)**
+  * `11434` (Ollama API): REST API endpoint for local LLM inference.
+  * `8000` (vLLM / OpenAI-Compatible API): HTTP endpoint for OpenAI-compatible local model serving and agent tooling.
+
+
+### Firewall Rules
+
+### 1. Baseline / Management Interface (`192.168.10.x/24` over VLAN 1 untagged)
+
+*Tab:* `Firewall > Rules > LAN` *(or your baseline/management interface tab)*
+
+| Order | Action | Protocol | Source | Src Port | Destination | Dest Port | Description |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pass | TCP | `MGMT_Workstation` | `*` | `192.168.10.1` | `443` | Allow management workstation HTTPS access to the pfSense web GUI (`192.168.10.1`). |
+| 2 | Pass | TCP | `MGMT_Workstation` | `*` | `SecOps_Hosts` | `SecOnion_Mgmt_Ports` | Allow management workstation SSH (`22`) and Security Onion web console (`443`) access. |
+| 3 | Pass | TCP | `MGMT_Workstation` | `*` | `SecOps_Hosts` | `Splunk_Mgmt_Ports` | Allow management workstation SSH (`22`), Splunk Web (`8000`), and REST API (`8089`) access. |
+| 4 | Pass | TCP | `MGMT_Workstation` | `*` | `Unraid_VLAN20` | `Storage_NAS_Ports` | Allow management workstation admin access to Unraid (SSH, HTTP/HTTPS, SMB `445`, NFS `2049`). |
+| 5 | Pass | TCP | `MGMT_Workstation` | `*` | `IAM_VLAN40` | `22` | Allow management workstation SSH access to VLAN 40 identity and sandbox hosts. |
+| 6 | Pass | TCP | `MGMT_Workstation` | `*` | `AI_VLAN50` | `22` | Allow management workstation SSH access to the VLAN 50 AI workstation. |
+| 7 | Pass | Any | `192.168.10.0/24` | `*` | `192.168.10.1` | `53` | Allow baseline hosts to send DNS queries to pfSense Unbound (`192.168.10.1`). |
+| 8 | Block | Any | `192.168.10.0/24` | `*` | `RFC1918_Private` | `*` | Block unapproved traffic from `192.168.10.x/24` to other private subnets. |
+| 9 | Pass | Any | `192.168.10.0/24` | `*` | `!RFC1918_Private` | `*` | Allow outbound WAN internet access for baseline/management hosts. |
+
+---
+
+### 2. Storage Interface (`VLAN 20` — `192.168.20.x/24`)
+
+*Tab:* `Firewall > Rules > VLAN20`
+
+| Order | Action | Protocol | Source | Src Port | Destination | Dest Port | Description |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pass | Any | `Unraid_VLAN20` | `*` | `192.168.20.1` | `53` | Allow Unraid on VLAN 20 to resolve names via pfSense Unbound (`192.168.20.1`). |
+| 2 | Block | Any | `Unraid_VLAN20` | `*` | `RFC1918_Private` | `*` | Prevent Unraid from initiating connections to other private subnets. |
+| 3 | Pass | Any | `Unraid_VLAN20` | `*` | `!RFC1918_Private` | `*` | Allow Unraid to reach the internet for OS updates and container pulls. |
+
+---
+
+### 3. SecOps Interface (`VLAN 30` — `192.168.30.x/24`)
+
+*Tab:* `Firewall > Rules > VLAN30`
+
+| Order | Action | Protocol | Source | Src Port | Destination | Dest Port | Description |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pass | Any | `SecOps_Hosts` | `*` | `192.168.30.1` | `53` | Allow SecOps hosts on VLAN 30 to query pfSense Unbound (`192.168.30.1`). |
+| 2 | Pass | TCP | `SecOps_Hosts` | `*` | `Unraid_VLAN20` | `2049` | Allow Security Onion and Splunk hosts to mount/write log archives on Unraid NFS (`2049`). |
+| 3 | Block | Any | `SecOps_Hosts` | `*` | `RFC1918_Private` | `*` | Isolate SecOps hosts from initiating connections to other private subnets. |
+| 4 | Pass | Any | `SecOps_Hosts` | `*` | `!RFC1918_Private` | `*` | Allow SecOps hosts to download IDS rulesets, threat feeds, and updates from WAN. |
+
+---
+
+### 4. Enterprise IAM & Sandbox Interface (`VLAN 40` — `192.168.40.x/24`)
+
+*Tab:* `Firewall > Rules > VLAN40`
+
+| Order | Action | Protocol | Source | Src Port | Destination | Dest Port | Description |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pass | Any | `IAM_VLAN40` | `*` | `192.168.40.1` | `53` | Allow VLAN 40 identity and sandbox hosts to query Unbound DNS (`192.168.40.1`). |
+| 2 | Pass | TCP | `IAM_VLAN40` | `*` | `SecOps_Hosts` | `Log_Ingestion_Ports` | Allow VLAN 40 hosts to forward logs to SecOps (`9997` Splunk forwarder, `5514` syslog). |
+| 4 | Block | Any | `IAM_VLAN40` | `*` | `RFC1918_Private` | `*` | Prevent VLAN 40 sandbox/IAM hosts from probing or pivoting to other private subnets. |
+| 5 | Pass | Any | `IAM_VLAN40` | `*` | `!RFC1918_Private` | `*` | Allow VLAN 40 hosts to access the internet for OS updates and package installs. |
+
+---
+
+### 5. AI Workstation Interface (`VLAN 50` — `192.168.50.x/24`)
+
+*Tab:* `Firewall > Rules > VLAN50`
+
+| Order | Action | Protocol | Source | Src Port | Destination | Dest Port | Description |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pass | Any | `AI_VLAN50` | `*` | `192.168.50.1` | `53` | Allow the AI workstation on VLAN 50 to resolve names via Unbound (`192.168.50.1`). |
+| 2 | Pass | TCP | `AI_VLAN50` | `*` | `SecOps_Hosts` | `SecOnion_Mgmt_Ports` | Allow scoped security agents/workflows on the AI host to reach Security Onion ports (`22`, `443`). |
+| 3 | Pass | TCP | `AI_VLAN50` | `*` | `SecOps_Hosts` | `Splunk_Mgmt_Ports` | Allow AI agents to reach Splunk management/REST API (`8089`), Splunk Web (`8000`), and SSH (`22`). |
+| 4 | Pass | TCP | `AI_VLAN50` | `*` | `Unraid_VLAN20` | `445` | Allow AI workflows to read log dumps or artifacts on Unraid SMB shares (`445`). |
+| 5 | Block | Any | `AI_VLAN50` | `*` | `RFC1918_Private` | `*` | Block the AI workstation from scanning or reaching other private subnets outside explicit rules. |
+| 6 | Pass | Any | `AI_VLAN50` | `*` | `!RFC1918_Private` | `*` | Allow the AI workstation to download models, containers, and updates from WAN. |
 
 ## pfSense DNS Host Overrides (`lab.local`)
 
