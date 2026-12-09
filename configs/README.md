@@ -33,6 +33,7 @@
 ### pfSense Host Aliases 
 
 * **`MGMT_Workstations`** — `192.168.10.100` (Management Desktop), `192.168.10.101` (Management Laptop). `192.168.10.x` is communicating over VLAN 1 untagged while VLAN 10 is pending cutover
+* **`Proxmox_Cluster_Nodes`** - `192.168.10.11`, `192.168.10.12`, `192.168.10.13` (3 node proxmox cluster interfaces)
 * **`Unraid_VLAN20`** — `192.168.20.2`
 * **`SecOps_Hosts`** — `192.168.30.2` (Security Onion), `192.168.30.3` (Splunk)
 * **`IAM_VLAN40`** — `192.168.40.0/24` (FreeIPA / AD / VLAN 40 VMs)
@@ -169,3 +170,20 @@ Port aliases group common TCP/UDP ports into reusable objects for cleaner firewa
 | `splunk` | `lab.local` | `192.168.30.3` | VLAN 30 (`192.168.30.x`) | Splunk SIEM |
 | `iam` | `lab.local` | `192.168.40.30` | VLAN 40 (`192.168.40.x`) | Enterprise identity & directory server (FreeIPA / AD) |
 | `ai-workstation` | `lab.local` | `192.168.50.100` | VLAN 50 (`192.168.50.x`) | Local AI workstation |
+
+## Unraid File Shares & Access Rules (`VLAN 20` — `192.168.20.x`)
+
+| Share | Protocol | Authorized Sources | Access Scope & Notes |
+| :--- | :--- | :--- | :--- |
+| `proxmox-vm-disks` | **NFS** (`2049`) | Proxmox Cluster Nodes, `MGMT_Workstations` | **Read/Write** for Proxmox VM/container disks; isolated from general guests, SecOps, and AI workloads. |
+| `proxmox-backups` | **NFS** (`2049`) | Proxmox Cluster Nodes, `MGMT_Workstations` | **Read/Write** for Proxmox backup jobs (`vzdump`) and backup administration. |
+| `proxmox-isos` | **NFS** (`2049`) / **SMB** (`445`) | Proxmox Cluster Nodes (NFS), `MGMT_Workstations` (SMB/NFS) | **Read** for Proxmox nodes (OS ISOs/templates); **Read/Write** for `MGMT_Workstations` when staging images. |
+| `proxmox-snippets` | **NFS** (`2049`) | Proxmox Cluster Nodes, `MGMT_Workstations` | **Read/Write** for Proxmox snippets/hook scripts and management edits; keep restricted to trusted admin/cluster hosts. |
+| `secops-archives` | **NFS** (`2049`) | `SecOps_Hosts` (`VLAN 30`), `MGMT_Workstations` | **Read/Write** for Security Onion/Splunk log archives; **Read/Admin** for management workstation; isolated from `VLAN 50`. |
+| `ai-artifacts` | **SMB** (`445`) | `AI_VLAN50` (`VLAN 50`), `MGMT_Workstations` | **Read-only** (`Private` SMB share with scoped credentials) for AI log dumps/datasets; **Read/Write** for management workstation. |
+
+### Share & Storage Guidelines
+
+* **SMB vs. NFS Separation:** Keep `ai-artifacts` on SMB (`445`) separate from `secops-archives` on NFS (`2049`) so raw/retained SIEM archives stay isolated from AI agent staging/read paths.
+* **Access Mode:** Use `Private` SMB shares with dedicated credentials and restrict NFS exports to explicit host/subnet entries rather than open network exports.
+* **Cache Pool (`2x 512 GB` SATA SSDs):** Align share cache/primary/secondary storage settings with your write-churn and capacity plan.

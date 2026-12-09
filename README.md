@@ -163,12 +163,12 @@ To get a more in depth understanding of where I'm at on the project and what I'm
 
 ### 1. [Network Fabric & Edge (VLANs 10–50)](./milestones/01-network-fabric-and-edge/)
 - ✅ Configure 802.1Q VLANs (10, 20, 30, 40, 50) and trunk/access ports on switches (verify inter-switch trunking and port PVIDs across TP-Link and Netgear switches)
-- ⬜ Deploy and baseline pfSense routing, DNS, and inter-VLAN firewall rules (set gateways for VLANs 10–50, isolate WAN uplink, and create break-glass admin access)
+- ✅ Deploy and baseline pfSense routing, DNS, and inter-VLAN firewall rules (set gateways for VLANs 10–50, isolate WAN uplink)
 - ⬜ Verify SecOps/pfSense Proxmox host networking and 1 TB NVMe storage layout (confirm dual-NIC separation and VLAN routing into the LAN interface)
 
 ### 2. [Storage & Hypervisor Fleet](./milestones/02-storage-and-hypervisor-fleet/)
 - ⬜ Stand up Unraid NAS on VLAN 20 with shares for VMs, backups, and log archives (verify cache pool health and NFS/SMB exports for lab nodes and log parsing)
-- ⬜ Bring up the 3-node Proxmox VE cluster (500 GB NVMe each) and Proxmox Datacenter Manager (confirm cluster quorum, storage pools, and centralized PDM fleet visibility)
+- ✅ Bring up the 3-node Proxmox VE cluster (500 GB NVMe each) and Proxmox Datacenter Manager (confirm cluster quorum, storage pools, and centralized PDM fleet visibility)
 
 ### 3. [IaC & Git Control Plane (VLAN 10)](./milestones/03-iac-and-git-control-plane/)
 - ⬜ Initialize internal Git repository structure for IaC development (sanitize secrets/IPs and establish branch/commit conventions for lab changes)

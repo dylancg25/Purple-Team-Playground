@@ -72,5 +72,17 @@
 - **Configuration:** Separate management/WAN/LAN NIC paths as designed, enable VLAN-aware bridge/vNIC tag passthrough where required, and organize local storage pools across the 1 TB NVMe drive.
 - **How to Prove Functionality:** Check Proxmox network bridge/vNIC settings and guest packet capture to confirm tags are not stripped or misrouted, and verify storage pool capacity, health, and mount/datastore availability.
 - **Evidence:**
-  - ![SecOps Proxmox Bridge & 1 TB NVMe Storage](./screenshots/secops-proxmox-network-storage.png)
+  - ![SecOps Proxmox node network config](./screenshots/SecOps_Proxmox_Hardware_Config.PNG)<br>
+  Figure 3.1 - List of the configure network devices and linux bridges on the SecOps proxmox host. <br>
+    -enp2s0: <br>
+              &emsp;&emsp;&emsp;&emsp;-Physical NIC which is used by the linux bridge "vmbr1"<br>
+      -vmbr1: <br>
+              &emsp;&emsp;&emsp;&emsp;-VLAN aware<br>
+              &emsp;&emsp;&emsp;&emsp;-Proxmox management interface<br>
+              &emsp;&emsp;&emsp;&emsp;-used for Security Onion, Splunk, and Proxmox Datacenter Manager<br>
+    -nic0: <br>
+              &emsp;&emsp;&emsp;&emsp;-Physical NIC which is used by the linux bridge "vmbr0"<br>
+              &emsp;&emsp;&emsp;&emsp;-Used as the WAN uplink for the pfSense firewall<br>
+    -vmbr2: <br>
+            &emsp;&emsp;&emsp;&emsp;-Virtual interface which acts as a port mirror of vmbr1, which is used by Security Onion to capture network traffic.
   - [SecOps Proxmox Network & Storage Output](./artifacts/secops-proxmox-net-storage.txt)
